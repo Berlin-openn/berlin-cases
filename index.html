@@ -29,6 +29,21 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 @media(max-width:850px){nav{gap:16px}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-art{font-size:88px;padding:0 10px}.inventory{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){header{height:70px;padding:0 14px}.logo{font-size:16px;letter-spacing:1.2px}nav{display:none}.right{gap:7px}.balance{font-size:11px;padding:8px}.right .btn{padding:9px 11px;font-size:12px}main{padding:20px 14px 55px}.hero{min-height:0;padding:27px 22px;border-radius:15px}.hero h1{font-size:38px}.hero p{font-size:13px}.hero-art{display:none}.hero-actions{margin-top:19px}.hero-actions .btn{padding:11px 13px}.section-head{margin:31px 0 13px}.section-head h2{font-size:21px}.section-head span{font-size:10px}.cases{gap:10px}.case{padding:12px;border-radius:12px}.case .emoji{height:100px;font-size:57px}.case h3{font-size:14px}.case small{font-size:10px}.price{margin:11px 0;font-size:13px}.case .btn{font-size:11px;padding:10px 6px}.opening{padding:16px;margin-top:23px}.opening h2{font-size:19px}.inventory{grid-template-columns:repeat(2,minmax(0,1fr))}.note{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Premium interaction layer */
+.case.selected{border-color:#f02a43;box-shadow:0 0 0 1px #f02a4340,0 16px 38px #0008,0 0 28px #ed102b18}
+.case.selected:after{content:"ВЫБРАН";position:absolute;top:11px;right:11px;padding:4px 7px;border-radius:5px;background:#ed102b;color:#fff;font-size:9px;font-weight:950;letter-spacing:.08em}
+.case .emoji{background:radial-gradient(ellipse at 50% 70%,#ed102b20,transparent 58%)}
+.item{position:relative;overflow:hidden}.item:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#7a7a7a,#e5e5e5)}
+.item:nth-child(3n):after{background:linear-gradient(90deg,#1d8cff,#7cc5ff)}.item:nth-child(5n):after{background:linear-gradient(90deg,#b14cff,#ff9aff)}
+.item .skin{filter:drop-shadow(0 5px 9px #0008)}
+.account-panel{display:none;align-items:center;justify-content:space-between;gap:16px;margin:29px 0 5px;padding:17px 19px;border:1px solid #3b3033;border-radius:13px;background:linear-gradient(110deg,#1b1114,#121214 65%);box-shadow:0 12px 32px #0004}
+.account-panel.visible{display:flex}.account-main{display:flex;align-items:center;gap:13px;min-width:0}.account-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ff314b,#7c0014);font-size:19px;font-weight:950;box-shadow:0 5px 18px #ed102b44}.account-copy{min-width:0}.account-copy strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-copy small{color:#99999f;font-size:11px}.account-meta{text-align:right;color:#99999f;font-size:11px}.account-meta b{display:block;color:#ff6574;font-size:13px}
+.opening.is-spinning{border-color:#a51b2b;box-shadow:0 0 0 1px #ed102b22,0 20px 60px #0008,0 0 55px #ed102b14}
+.opening.is-spinning .pointer{animation:pulse .55s ease-in-out infinite alternate}@keyframes pulse{to{filter:brightness(1.7);box-shadow:0 0 22px #ff3048}}
+#result{transition:opacity .2s,transform .2s}#result.win{color:#ffb1ba;text-shadow:0 0 20px #ed102b44;animation:winPop .45s ease-out}@keyframes winPop{0%{opacity:0;transform:translateY(7px) scale(.96)}100%{opacity:1;transform:none}}
+@media(max-width:600px){.account-panel{padding:13px;gap:8px}.account-meta{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -38,6 +53,7 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 <div class="section-head" id="cases"><div><h2>Выбери кейс</h2><span>Четыре коллекции · виртуальные монеты</span></div><span>BERLIN DROP / 002</span></div>
 <section class="cases" id="caseGrid"></section>
 <section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Результат выбирается базой данных и сохраняется в аккаунте.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></section>
+<section class="account-panel" id="accountPanel"><div class="account-main"><div class="account-avatar" id="accountAvatar">B</div><div class="account-copy"><strong id="accountEmail">Аккаунт BERLIN</strong><small>Профиль игрока · BERLIN CASES</small></div></div><div class="account-meta"><b id="accountState">ONLINE</b>ЛИЧНЫЙ КАБИНЕТ</div></section>
 <div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="inventory" id="inventoryGrid"><div class="muted">Войди, чтобы увидеть инвентарь.</div></section>
 <div class="note">BERLIN CASES — демонстрационный проект с виртуальными монетами. Нет пополнений, вывода средств или передачи реальных предметов. Не вводи пароль Steam на этом сайте. Steam OpenID можно добавить отдельно через безопасный серверный callback.</div>
 </main>
@@ -87,10 +103,10 @@ async function loadCases(){
  document.querySelectorAll('.case').forEach(el=>el.querySelector('button').onclick=()=>selectCase(el.dataset.id));
  if(cases.length)selectCase(cases[0].id);else $('result').textContent='В базе пока нет активных кейсов.';
 }
-function selectCase(id){selected=cases.find(c=>c.id===id)||null;if(!selected)return;$('openingTitle').textContent=selected.name;$('result').textContent='Кейс выбран.';makeRoulette(selected.case_items);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА 🪙 '+selected.price}
+function selectCase(id){selected=cases.find(c=>c.id===id)||null;if(!selected)return;document.querySelectorAll('.case').forEach(el=>el.classList.toggle('selected',el.dataset.id===String(id)));$('openingTitle').textContent=selected.name;$('result').classList.remove('win');$('result').textContent='Кейс выбран. Удачи с дропом.';makeRoulette(selected.case_items);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА 🪙 '+selected.price}
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();user=session?.user||null;
- $('authBtn').textContent=user?'Выйти':'Войти';
+ $('authBtn').textContent=user?'Выйти':'Войти';$('accountPanel').classList.toggle('visible',!!user);if(user){$('accountEmail').textContent=user.email||'Игрок BERLIN';$('accountAvatar').textContent=(user.email||'B').trim().charAt(0).toUpperCase();$('accountState').textContent='ONLINE'}
  if(!user){$('balance').textContent='—';$('invCount').textContent='0 предметов';$('inventoryGrid').innerHTML='<div class="muted">Войди, чтобы увидеть инвентарь.</div>';$('openBtn').disabled=true;$('result').textContent='Войди или создай аккаунт, чтобы открыть кейсы.';return}
  const [profile,inv]=await Promise.all([
   supabase.from('profiles').select('balance').eq('id',user.id).single(),
@@ -104,16 +120,16 @@ async function refresh(){
 }
 $('openBtn').onclick=async()=>{
  if(!user){showAuth();return}if(!selected||busy)return;
- busy=true;$('openBtn').disabled=true;$('result').textContent='Сервер выбирает предмет…';
+ busy=true;$('openBtn').disabled=true;$('opening').classList.add('is-spinning');$('result').classList.remove('win');$('result').textContent='Сервер выбирает предмет…';
  const pool=selected.case_items;makeRoulette(pool);
  const {data,error}=await supabase.rpc('open_case',{p_case_id:selected.id});
- if(error){$('result').textContent='Не удалось открыть: '+error.message;busy=false;await refresh();return}
+ if(error){$('result').textContent='Не удалось открыть: '+error.message;$('opening').classList.remove('is-spinning');busy=false;await refresh();return}
  const outcome=Array.isArray(data)?data[0]:data;
- if(!outcome){$('result').textContent='Сервер не вернул результат открытия.';busy=false;await refresh();return}
+ if(!outcome){$('result').textContent='Сервер не вернул результат открытия.';$('opening').classList.remove('is-spinning');busy=false;await refresh();return}
  makeRoulette(pool,outcome);
  const center=$('roulette').parentElement.clientWidth/2,itemCenter=22*122+56;
  $('roulette').style.transform=`translateX(${center-itemCenter}px)`;
- setTimeout(async()=>{$('result').textContent='Выпало: '+outcome.item_name+' '+outcome.item_icon;busy=false;await refresh()},4300);
+ setTimeout(async()=>{$('opening').classList.remove('is-spinning');$('result').textContent='ВЫПАЛО: '+outcome.item_name+' '+outcome.item_icon;$('result').classList.add('win');busy=false;await refresh()},4300);
 };
 supabase.auth.onAuthStateChange(()=>setTimeout(refresh,0));
 await loadCases();await refresh();
