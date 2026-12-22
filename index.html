@@ -78,6 +78,10 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 @media(max-width:850px){.drop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.drop-preview{padding:16px;margin-top:20px}.drop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.drop-item{padding:12px 8px}.drop-icon{height:55px}.drop-head h2{font-size:18px}.drop-head p{max-width:230px;font-size:11px}}
 
+/* Daily login reward */
+.daily-bonus{display:none;align-items:center;justify-content:space-between;gap:16px;margin:18px 0 8px;padding:17px 20px;border:1px solid #6d2834;border-radius:14px;background:radial-gradient(circle at 8% 50%,#ed102b24,transparent 42%),linear-gradient(110deg,#211014,#121214 72%);box-shadow:0 12px 32px #0005}
+.daily-bonus.visible{display:flex}.bonus-copy strong{display:block;font-size:15px}.bonus-copy small{display:block;color:#a6a0a2;font-size:11px;margin-top:3px}.bonus-action{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.bonus-status{color:#ff8794;font-size:11px;font-weight:800;text-align:right}
+@media(max-width:600px){.daily-bonus{align-items:flex-start;flex-direction:column;padding:15px}.bonus-action{width:100%;justify-content:space-between}.bonus-status{text-align:left}}
 /* BERLIN CASES — custom illustrated case covers */
 .case .emoji{height:168px;margin:-4px -4px 8px;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at 50% 68%,var(--case-glow,#ed102b35),transparent 58%),linear-gradient(180deg,#141416,#101012);border-radius:11px;overflow:hidden}
 .case .emoji:before{content:"";position:absolute;width:170px;height:26px;bottom:18px;border-radius:50%;background:var(--case-glow,#ed102b35);filter:blur(17px)}
@@ -113,6 +117,7 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 <section class="drop-preview" id="dropPreview"><div class="drop-head"><div><div class="eyebrow">СОДЕРЖИМОЕ КЕЙСА</div><h2 id="dropTitle">Предметы внутри</h2><p>Список предметов и рассчитанные шансы по весам из базы данных.</p></div><div class="drop-total" id="dropTotal">0 ПРЕДМЕТОВ</div></div><div class="drop-grid" id="dropGrid"><div class="drop-empty">Выбери кейс, чтобы увидеть его содержимое.</div></div></section>
 <section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Результат выбирается базой данных и сохраняется в аккаунте.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button class="btn ghost" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК: ВКЛ</button><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></div></section>
 <section class="account-panel" id="accountPanel"><div class="account-main"><img class="account-avatar" id="accountAvatar" alt="Аватар профиля" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div class="account-copy"><strong id="accountEmail">Аккаунт BERLIN</strong><div class="account-details"><small id="accountSteamId">Профиль игрока · BERLIN CASES</small><a class="steam-profile-link" id="steamProfileLink" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ ПРОФИЛЬ STEAM ↗</a></div></div></div><div class="account-meta"><b id="accountState">ONLINE</b>ЛИЧНЫЙ КАБИНЕТ</div></section>
+<section class="daily-bonus" id="dailyBonus"><div class="bonus-copy"><strong>🎁 Ежедневный бонус BERLIN</strong><small>Забирай 100 виртуальных монет каждые 24 часа.</small></div><div class="bonus-action"><span class="bonus-status" id="bonusStatus">Проверяем бонус…</span><button class="btn" id="claimBonus" type="button" disabled>ЗАБРАТЬ 100 🪙</button></div></section>
 <div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="inventory" id="inventoryGrid"><div class="muted">Войди, чтобы увидеть инвентарь.</div></section>
 <div class="section-head" id="history"><div><h2>История открытий</h2><span>Все результаты твоих открытий BERLIN CASES</span></div><span id="historyCount">0 ОТКРЫТИЙ</span></div><section class="history-list" id="historyList"><div class="muted">Войди, чтобы увидеть историю.</div></section>
 <div class="note">BERLIN CASES — демонстрационный проект с виртуальными монетами. Нет пополнений, вывода средств или передачи реальных предметов. Не вводи пароль Steam на этом сайте. Steam OpenID можно добавить отдельно через безопасный серверный callback.</div>
@@ -280,10 +285,39 @@ function renderDropPreview(c){
 }
 $('caseSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('ru');let visible=0;document.querySelectorAll('.case').forEach(el=>{const show=el.textContent.toLocaleLowerCase('ru').includes(q);el.classList.toggle('hidden',!show);if(show)visible++});$('caseCount').textContent=visible+' ИЗ '+cases.length+' КЕЙСОВ'});
 function selectCase(id){selected=cases.find(c=>String(c.id)===String(id))||null;if(!selected)return;document.querySelectorAll('.case').forEach(el=>el.classList.toggle('selected',el.dataset.id===String(id)));$('openingTitle').textContent=selected.name;$('result').classList.remove('win');$('result').textContent='Кейс выбран. Удачи с дропом.';makeRoulette(selected.case_items);renderDropPreview(selected);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА 🪙 '+selected.price}
+let bonusNextAt=null,bonusClock=null;
+function updateBonusCountdown(){
+ const btn=$('claimBonus'),status=$('bonusStatus');
+ if(!bonusNextAt){btn.disabled=false;btn.textContent='ЗАБРАТЬ 100 🪙';status.textContent='Бонус доступен!';return}
+ const ms=bonusNextAt-Date.now();
+ if(ms<=0){bonusNextAt=null;btn.disabled=false;btn.textContent='ЗАБРАТЬ 100 🪙';status.textContent='Бонус доступен!';return}
+ const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);
+ btn.disabled=true;btn.textContent='УЖЕ ПОЛУЧЕНО';status.textContent='Следующий бонус через '+[h,m,sec].map(x=>String(x).padStart(2,'0')).join(':');
+}
+async function loadBonusStatus(){
+ if(!user){$('dailyBonus').classList.remove('visible');return}
+ $('dailyBonus').classList.add('visible');$('claimBonus').disabled=true;$('bonusStatus').textContent='Проверяем бонус…';
+ const {data,error}=await supabase.rpc('daily_bonus_status');
+ if(error){$('bonusStatus').textContent='Не удалось проверить бонус';$('claimBonus').disabled=true;console.error('Daily bonus status:',error);return}
+ bonusNextAt=data?.can_claim?null:new Date(data.next_claim_at).getTime();
+ updateBonusCountdown();
+ if(bonusClock)clearInterval(bonusClock);
+ bonusClock=setInterval(updateBonusCountdown,1000);
+}
+$('claimBonus').onclick=async()=>{
+ if(!user)return;
+ const btn=$('claimBonus');btn.disabled=true;btn.textContent='НАЧИСЛЯЕМ…';
+ const {data,error}=await supabase.rpc('claim_daily_bonus');
+ if(error){$('bonusStatus').textContent=error.message||'Ошибка получения бонуса';btn.disabled=false;btn.textContent='ЗАБРАТЬ 100 🪙';return}
+ if(data?.claimed){$('bonusStatus').textContent='Получено +100 монет!';bonusNextAt=new Date(data.next_claim_at).getTime();$('balance').textContent=Number(data.balance).toLocaleString('ru-RU');}
+ else{bonusNextAt=data?.next_claim_at?new Date(data.next_claim_at).getTime():null;$('bonusStatus').textContent='Сегодня бонус уже получен.'}
+ updateBonusCountdown();
+};
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();user=session?.user||null;
  $('authBtn').textContent=user?'Выйти':'Войти';$('accountPanel').classList.toggle('visible',!!user);if(user){const meta=user.user_metadata||{};const steamId=meta.steam_id||'';const displayName=meta.steam_display_name||meta.full_name||meta.name||user.email||'Игрок BERLIN';const avatar=meta.steam_avatar_url||meta.avatar_url||'';$('accountEmail').textContent=displayName;$('accountSteamId').textContent=steamId?'STEAM ID: '+steamId:'ПРОФИЛЬ BERLIN CASES';$('accountAvatar').src=avatar||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2224%22 fill=%22%237c0014%22/%3E%3Ctext x=%2224%22 y=%2232%22 text-anchor=%22middle%22 font-size=%2225%22 fill=%22white%22%3EB%3C/text%3E%3C/svg%3E';const link=$('steamProfileLink');if(steamId){link.href='https://steamcommunity.com/profiles/'+encodeURIComponent(steamId);link.hidden=false}else{link.hidden=true} $('accountState').textContent='ONLINE'}
- if(!user){$('balance').textContent='—';$('invCount').textContent='0 предметов';$('inventoryGrid').innerHTML='<div class="muted">Войди, чтобы увидеть инвентарь.</div>';$('openBtn').disabled=true;$('result').textContent='Войди или создай аккаунт, чтобы открыть кейсы.';return}
+ if(!user){$('dailyBonus').classList.remove('visible');if(bonusClock)clearInterval(bonusClock);bonusNextAt=null;$('balance').textContent='—';$('invCount').textContent='0 предметов';$('inventoryGrid').innerHTML='<div class="muted">Войди, чтобы увидеть инвентарь.</div>';$('openBtn').disabled=true;$('result').textContent='Войди или создай аккаунт, чтобы открыть кейсы.';return}
+ await loadBonusStatus();
  const [profile,inv,history]=await Promise.all([
   supabase.from('profiles').select('balance').eq('id',user.id).single(),
   supabase.from('inventory').select('id,item_name,item_icon,case_name,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(40),
