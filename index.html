@@ -484,7 +484,16 @@ async function loadCases(){
  cases=data||[];
  $('caseGrid').innerHTML=cases.map(c=>`<article class="case" data-id="${c.id}" style="--case-glow:${casePalette(c.name).glow}"><div class="emoji">${caseCover(c.name)}</div><h3>${safeText(c.name)}</h3><small>${safeText(c.description||'Коллекция BERLIN')}</small><div class="price">🪙 ${Number(c.price).toLocaleString('ru-RU')}</div><button class="btn choose">ОТКРЫТЬ КЕЙС</button></article>`).join('');$('caseCount').textContent=cases.length+' КЕЙСОВ';
  document.querySelectorAll('.case').forEach(el=>el.querySelector('button').onclick=()=>{selectCase(el.dataset.id);$('openBtn').click()});
- if(cases.length)selectCase(cases[0].id);else $('result').textContent='В базе пока нет активных кейсов.';
+ // Не выбираем кейс автоматически: после каждой перезагрузки пользователь выбирает его заново.
+ selected=null;
+ document.querySelectorAll('.case').forEach(el=>el.classList.remove('selected'));
+ $('openingTitle').textContent='Открытие кейса';
+ $('result').classList.remove('win','rare-win');
+ $('result').textContent=cases.length?'Выбери кейс, чтобы начать открытие.':'В базе пока нет активных кейсов.';
+ $('roulette').innerHTML='';$('roulette').style.transform='';
+ $('dropTitle').textContent='Предметы внутри';$('dropTotal').textContent='0 ПРЕДМЕТОВ';
+ $('dropGrid').innerHTML='<div class="drop-empty">Выбери кейс, чтобы увидеть его содержимое.</div>';
+ $('openBtn').disabled=true;$('openBtn').textContent='ОТКРЫТЬ КЕЙС';
 }
 function renderDropPreview(c){
  const items=c?.case_items||[];
