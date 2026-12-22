@@ -22,7 +22,7 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.case{border:1px solid #303034;border-radius:15px;background:linear-gradient(155deg,#1c1c1f,#101012 76%);padding:17px;text-align:center;transition:transform .23s,border-color .23s,box-shadow .23s;position:relative;overflow:hidden}.case:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0,#ed102b10,transparent 55%);pointer-events:none}.case:hover{transform:translateY(-5px);border-color:#9c1b2b;box-shadow:0 18px 42px #0008,0 0 24px #ed102b0d}.case .emoji{height:135px;display:grid;place-items:center;font-size:76px;text-shadow:0 10px 35px #ed102b35;position:relative}.case h3{margin:7px 0 0;font-size:16px;font-weight:900}.case small{color:#99999f}.price{margin:15px 0 12px;font-weight:950;color:#ff5266}.case .btn{width:100%;position:relative}
 .opening{margin-top:34px;padding:25px;border:1px solid #393034;border-radius:17px;background:radial-gradient(circle at 50% 0,#4a10191c,transparent 55%),linear-gradient(145deg,#171719,#0e0e10);box-shadow:0 18px 50px #0005}.opening h2{margin:0 0 5px;font-size:22px}.opening p{margin:0;color:var(--muted);font-size:13px}
 .roulette-wrap{position:relative;margin:22px 0 16px;overflow:hidden;border:1px solid #54232b;border-radius:12px;background:linear-gradient(90deg,#241014,#111113 50%,#241014);padding:12px 0}.pointer{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:2px;background:#ff3048;box-shadow:0 0 15px #ff3048}.pointer:before,.pointer:after{content:"";position:absolute;left:-6px;border:7px solid transparent}.pointer:before{top:0;border-top-color:#ff3048}.pointer:after{bottom:0;border-bottom-color:#ff3048}
-.roulette{display:flex;gap:10px;transition:transform 4.2s cubic-bezier(.08,.72,.08,1);padding:5px}.item{flex:0 0 112px;height:110px;border:1px solid #39393d;border-radius:9px;background:linear-gradient(160deg,#242426,#151517);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.item strong{font-size:12px}.item small{font-size:10px;color:#aaaab0}.item .skin{font-size:39px}
+.roulette{display:flex;gap:10px;transition:transform 6.6s cubic-bezier(.10,.78,.12,1);padding:5px;will-change:transform}.item{flex:0 0 112px;height:110px;border:1px solid #39393d;border-radius:9px;background:linear-gradient(160deg,#242426,#151517);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.item strong{font-size:12px}.item small{font-size:10px;color:#aaaab0}.item .skin{font-size:39px}
 .controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.result{min-height:28px;color:#ff6574;font-weight:850}
 .inventory{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}.inv{border:1px solid #303034;border-radius:11px;padding:13px;background:linear-gradient(145deg,#19191b,#111113);text-align:center}.inv div{font-size:32px}.inv strong{font-size:12px;display:block}.inv small{color:var(--muted)}.history-list{display:flex;flex-direction:column;gap:9px}.history-row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 15px;border:1px solid #303034;border-radius:11px;background:linear-gradient(110deg,#19191b,#111113)}.history-art{height:48px;width:58px;display:grid;place-items:center;font-size:29px}.history-art .cs2-art{max-height:48px;max-width:58px}.history-info{min-width:0}.history-info strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-info small{color:#99999f;font-size:11px}.history-cost{text-align:right;color:#ff6574;font-size:12px;font-weight:900;white-space:nowrap}.history-date{display:block;color:#77777d;font-size:10px;font-weight:500;margin-top:3px}.history-empty{padding:20px;border:1px dashed #3b3336;border-radius:10px;color:#888;font-size:13px}.note{margin-top:30px;color:#77777d;font-size:11px;border-top:1px solid #ffffff12;padding-top:17px}
 .modal{position:fixed;inset:0;background:#000c;backdrop-filter:blur(8px);display:none;place-items:center;z-index:10;padding:20px}.modal.show{display:grid}.dialog{width:min(420px,100%);background:linear-gradient(145deg,#1b1b1e,#111113);border:1px solid #493039;border-radius:16px;padding:25px;box-shadow:0 25px 90px #000c}.dialog h2{margin-top:0}.dialog input{width:100%;padding:12px;border-radius:9px;border:1px solid #414146;background:#0b0b0d;color:white;margin:8px 0 14px}.dialog .btn{width:100%}.muted{color:var(--muted);font-size:13px}.status{font-size:12px;color:#a9f3c5;min-height:20px}.status.error{color:#ff9b9b}
@@ -40,7 +40,12 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .account-panel{display:none;align-items:center;justify-content:space-between;gap:16px;margin:29px 0 5px;padding:17px 19px;border:1px solid #3b3033;border-radius:13px;background:linear-gradient(110deg,#1b1114,#121214 65%);box-shadow:0 12px 32px #0004}
 .account-panel.visible{display:flex}.account-main{display:flex;align-items:center;gap:13px;min-width:0}.account-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;object-fit:cover;background:linear-gradient(145deg,#ff314b,#7c0014);font-size:19px;font-weight:950;box-shadow:0 5px 18px #ed102b44;border:1px solid #ffffff24}.account-copy{min-width:0}.account-copy strong{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-copy small{color:#99999f;font-size:11px}.account-meta{text-align:right;color:#99999f;font-size:11px}.account-meta b{display:block;color:#ff6574;font-size:13px}.steam-profile-link{display:inline-block;margin-top:5px;color:#ff6574;font-size:10px;text-decoration:none}.steam-profile-link:hover{text-decoration:underline}.account-details{display:flex;flex-direction:column;gap:2px}.account-details small{color:#77777d;font-size:10px}
 .opening.is-spinning{border-color:#a51b2b;box-shadow:0 0 0 1px #ed102b22,0 20px 60px #0008,0 0 55px #ed102b14}
-.opening.is-spinning .pointer{animation:pulse .55s ease-in-out infinite alternate}@keyframes pulse{to{filter:brightness(1.7);box-shadow:0 0 22px #ff3048}}
+.opening.is-spinning .pointer{animation:pulse .55s ease-in-out infinite alternate}
+.opening.is-spinning .roulette-wrap{background:linear-gradient(90deg,#241014,#171114 50%,#241014)}
+.opening.is-spinning .item{animation:caseRush .7s ease-in-out infinite alternate}
+.opening.is-spinning .item:nth-child(3n){animation-delay:.12s}
+@keyframes caseRush{from{filter:brightness(.88)}to{filter:brightness(1.13)}}
+.roulette-wrap:before{content:"";position:absolute;z-index:1;pointer-events:none;inset:0;background:linear-gradient(90deg,#08090b 0,transparent 13%,transparent 87%,#08090b 100%)}@keyframes pulse{to{filter:brightness(1.7);box-shadow:0 0 22px #ff3048}}
 #result{transition:opacity .2s,transform .2s}#result.win{color:#ffb1ba;text-shadow:0 0 20px #ed102b44;animation:winPop .45s ease-out}@keyframes winPop{0%{opacity:0;transform:translateY(7px) scale(.96)}100%{opacity:1;transform:none}}
 @media(max-width:600px){.account-panel{padding:13px;gap:8px}.account-meta{font-size:10px}}
 
@@ -191,11 +196,12 @@ $('loginSubmit').onclick=()=>auth('login');$('steamLogin').onclick=()=>{
 };;
 function makeRoulette(pool,winner=null){
  if(!pool?.length){$('roulette').innerHTML='';return}
- const arr=Array.from({length:27},()=>pool[Math.floor(Math.random()*pool.length)]);
- if(winner)arr[22]={name:winner.item_name,icon:winner.item_icon};
+ const winnerIndex=38;
+ const arr=Array.from({length:43},()=>pool[Math.floor(Math.random()*pool.length)]);
+ if(winner)arr[winnerIndex]={name:winner.item_name,icon:winner.item_icon};
  $('roulette').innerHTML=arr.map(p=>{const r=skinRarity(p.name);return `<div class="item" style="--rarity:${r.color}"><div class="skin">${skinArt(p.name,p.icon)}</div><strong>${safeText(p.name)}</strong><small class="item-rarity">${safeText(r.label)}</small></div>`}).join('');
  $('roulette').style.transition='none';$('roulette').style.transform='translateX(0px)';
- requestAnimationFrame(()=>requestAnimationFrame(()=>$('roulette').style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)'));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>$('roulette').style.transition='transform 6.6s cubic-bezier(.10,.78,.12,1)'));
 }
 
 function casePalette(name){
@@ -261,12 +267,12 @@ $('openBtn').onclick=async()=>{
  const outcome=Array.isArray(data)?data[0]:data;
  if(!outcome){$('result').textContent='Сервер не вернул результат открытия.';$('opening').classList.remove('is-spinning');busy=false;await refresh();return}
  makeRoulette(pool,outcome);
- const center=$('roulette').parentElement.clientWidth/2,itemCenter=22*122+56;
+ const center=$('roulette').parentElement.clientWidth/2,itemCenter=38*122+56;
  // Wait until the reset position and transition style are committed before moving.
  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
   $('roulette').style.transform=`translateX(${center-itemCenter}px)`;
  },50)));
- setTimeout(async()=>{$('opening').classList.remove('is-spinning');const winRarity=skinRarity(outcome.item_name);$('result').textContent='ВЫПАЛО: '+outcome.item_name+' · '+winRarity.label;$('result').style.setProperty('--win-rarity',winRarity.color);$('result').classList.add('win');if(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary')){$('result').classList.add('rare-win');$('roulette').parentElement.classList.add('rare-drop');$('roulette').parentElement.style.setProperty('--win-rarity',winRarity.color)}busy=false;await refresh()},4300);
+ setTimeout(async()=>{$('opening').classList.remove('is-spinning');const winRarity=skinRarity(outcome.item_name);$('result').textContent='ВЫПАЛО: '+outcome.item_name+' · '+winRarity.label;$('result').style.setProperty('--win-rarity',winRarity.color);$('result').classList.add('win');if(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary')){$('result').classList.add('rare-win');$('roulette').parentElement.classList.add('rare-drop');$('roulette').parentElement.style.setProperty('--win-rarity',winRarity.color)}busy=false;await refresh()},6800);
 };
 async function finishSteamLogin(){
  const url=new URL(window.location.href);
