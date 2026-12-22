@@ -209,12 +209,24 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .level-reward .task-claim{margin-top:10px}
 @media(max-width:850px){.level-rewards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.level-rewards{padding:14px}.level-rewards-grid{gap:7px}.level-reward{padding:10px}}
+
+/* BERLIN profile frames and rank insignia */
+.account-avatar{border:2px solid #777!important;box-shadow:0 0 0 3px #7772,0 5px 18px #0008;transition:border-color .25s,box-shadow .25s}
+.account-avatar.frame-bronze{border-color:#b8794b!important;box-shadow:0 0 0 3px #b8794b55,0 0 18px #b8794b66}
+.account-avatar.frame-silver{border-color:#b8c5d6!important;box-shadow:0 0 0 3px #b8c5d655,0 0 20px #b8c5d666}
+.account-avatar.frame-gold{border-color:#f0bd42!important;box-shadow:0 0 0 3px #f0bd4255,0 0 24px #f0bd4266}
+.account-avatar.frame-legend{border-color:#d45cff!important;box-shadow:0 0 0 3px #d45cff66,0 0 27px #d45cff88}
+.rank-badge{display:inline-flex;align-items:center;width:max-content;margin-top:5px;padding:4px 8px;border:1px solid #7778;border-radius:6px;background:#7772;color:#c5c5c5;font-size:9px;font-weight:950;letter-spacing:.1em}
+.rank-badge.rank-bronze{color:#e5a477;border-color:#b8794b99;background:#b8794b20}
+.rank-badge.rank-silver{color:#d7e2f1;border-color:#b8c5d699;background:#b8c5d620}
+.rank-badge.rank-gold{color:#ffdc76;border-color:#f0bd4299;background:#f0bd4220}
+.rank-badge.rank-legend{color:#efb5ff;border-color:#d45cffaa;background:linear-gradient(100deg,#d45cff22,#ff526622);box-shadow:0 0 14px #d45cff22}
 </style>
 </head>
 <body>
 <header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#opening">Открытие</a><a href="#inventory">Инвентарь</a><a href="#market">Магазин</a><a href="#history">История</a></nav><div class="right"><div class="balance">🪙 <span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
 <main>
-<section class="account-panel" id="accountPanel"><div class="account-main"><img class="account-avatar" id="accountAvatar" alt="Аватар профиля" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div class="account-copy"><strong id="accountEmail">Аккаунт BERLIN</strong><div class="account-details"><small id="accountSteamId">Профиль игрока · BERLIN CASES</small><a class="steam-profile-link" id="steamProfileLink" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ ПРОФИЛЬ STEAM ↗</a></div></div></div><div class="account-meta"><b id="accountState">ONLINE</b>ЛИЧНЫЙ КАБИНЕТ</div></section>
+<section class="account-panel" id="accountPanel"><div class="account-main"><img class="account-avatar" id="accountAvatar" alt="Аватар профиля" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div class="account-copy"><strong id="accountEmail">Аккаунт BERLIN</strong><span class="rank-badge rank-recruit" id="profileRankBadge">◆ НОВИЧОК</span><div class="account-details"><small id="accountSteamId">Профиль игрока · BERLIN CASES</small><a class="steam-profile-link" id="steamProfileLink" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ ПРОФИЛЬ STEAM ↗</a></div></div></div><div class="account-meta"><b id="accountState">ONLINE</b>ЛИЧНЫЙ КАБИНЕТ</div></section>
 <section class="profile-stats" id="profileStats" aria-label="Статистика профиля">
   <div class="profile-stat"><span>ОТКРЫТИЯ КЕЙСОВ</span><strong id="profileOpenings">—</strong></div>
   <div class="profile-stat"><span>ПОТРАЧЕНО МОНЕТ</span><strong id="profileSpent">—</strong></div>
@@ -639,7 +651,7 @@ async function refresh(){
  ]);
  const stats=Array.isArray(profileStats.data)?profileStats.data[0]:profileStats.data;
  if(profileStats.error){console.error('Profile stats:',profileStats.error);$('profileOpenings').textContent='—';$('profileSpent').textContent='—';$('profileItems').textContent='—';$('profileValue').textContent='—';$('profileLevel').textContent='—';$('profileXp').textContent='—';$('xpProgress').classList.remove('visible')}
- else{$('profileOpenings').textContent=Number(stats?.total_openings||0).toLocaleString('ru-RU');$('profileSpent').textContent=Number(stats?.total_spent||0).toLocaleString('ru-RU')+' 🪙';$('profileItems').textContent=Number(stats?.inventory_count||0).toLocaleString('ru-RU');$('profileValue').textContent=Number(stats?.inventory_value||0).toLocaleString('ru-RU')+' 🪙';$('profileLevel').textContent=Number(stats?.level||1).toLocaleString('ru-RU');$('profileXp').textContent=Number(stats?.xp||0).toLocaleString('ru-RU')+' XP';const levelXp=Number(stats?.level_xp||0),nextXp=Math.max(1,Number(stats?.next_level_xp||100));$('xpProgress').classList.add('visible');$('xpProgressLabel').textContent='До уровня '+(Number(stats?.level||1)+1);$('xpProgressValue').textContent=levelXp.toLocaleString('ru-RU')+' / '+nextXp.toLocaleString('ru-RU')+' XP';$('xpProgressFill').style.width=Math.min(100,levelXp/nextXp*100)+'%'}
+ else{$('profileOpenings').textContent=Number(stats?.total_openings||0).toLocaleString('ru-RU');$('profileSpent').textContent=Number(stats?.total_spent||0).toLocaleString('ru-RU')+' 🪙';$('profileItems').textContent=Number(stats?.inventory_count||0).toLocaleString('ru-RU');$('profileValue').textContent=Number(stats?.inventory_value||0).toLocaleString('ru-RU')+' 🪙';const playerLevel=Number(stats?.level||1);$('profileLevel').textContent=playerLevel.toLocaleString('ru-RU');$('profileXp').textContent=Number(stats?.xp||0).toLocaleString('ru-RU')+' XP';const rank=playerLevel>=10?{name:'ЛЕГЕНДА BERLIN',tier:'legend'}:playerLevel>=5?{name:'ОПЫТНЫЙ ИГРОК',tier:'gold'}:playerLevel>=3?{name:'ОХОТНИК ЗА ДРОПАМИ',tier:'silver'}:playerLevel>=2?{name:'НОВИЧОК BERLIN',tier:'bronze'}:{name:'НОВИЧОК',tier:'recruit'};const avatar=$('accountAvatar');avatar.classList.remove('frame-bronze','frame-silver','frame-gold','frame-legend');if(rank.tier!=='recruit')avatar.classList.add('frame-'+rank.tier);const rankBadge=$('profileRankBadge');rankBadge.className='rank-badge rank-'+rank.tier;rankBadge.textContent='◆ '+rank.name;const levelXp=Number(stats?.level_xp||0),nextXp=Math.max(1,Number(stats?.next_level_xp||100));$('xpProgress').classList.add('visible');$('xpProgressLabel').textContent='До уровня '+(Number(stats?.level||1)+1);$('xpProgressValue').textContent=levelXp.toLocaleString('ru-RU')+' / '+nextXp.toLocaleString('ru-RU')+' XP';$('xpProgressFill').style.width=Math.min(100,levelXp/nextXp*100)+'%'}
  if(profile.error){$('balance').textContent='ошибка';$('result').textContent='Профиль не найден. Проверь, что SQL trigger создан: '+profile.error.message}
  else $('balance').textContent=Number(profile.data.balance).toLocaleString('ru-RU');
  if(inv.error){$('inventoryGrid').innerHTML='<div class="muted">Ошибка инвентаря: '+inv.error.message+'</div>'}
