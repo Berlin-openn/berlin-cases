@@ -111,7 +111,7 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 <div class="section-head" id="cases"><div><h2>Выбери кейс</h2><span>Четыре коллекции · виртуальные монеты</span></div><span>BERLIN DROP / 002</span></div>
 <div class="case-tools"><input id="caseSearch" class="case-search" type="search" placeholder="Найти кейс…" aria-label="Поиск кейсов"><span class="case-count" id="caseCount">ЗАГРУЗКА…</span></div><section class="cases" id="caseGrid"></section>
 <section class="drop-preview" id="dropPreview"><div class="drop-head"><div><div class="eyebrow">СОДЕРЖИМОЕ КЕЙСА</div><h2 id="dropTitle">Предметы внутри</h2><p>Список предметов и рассчитанные шансы по весам из базы данных.</p></div><div class="drop-total" id="dropTotal">0 ПРЕДМЕТОВ</div></div><div class="drop-grid" id="dropGrid"><div class="drop-empty">Выбери кейс, чтобы увидеть его содержимое.</div></div></section>
-<section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Результат выбирается базой данных и сохраняется в аккаунте.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></section>
+<section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Результат выбирается базой данных и сохраняется в аккаунте.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button class="btn ghost" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК: ВКЛ</button><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></div></section>
 <section class="account-panel" id="accountPanel"><div class="account-main"><img class="account-avatar" id="accountAvatar" alt="Аватар профиля" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div class="account-copy"><strong id="accountEmail">Аккаунт BERLIN</strong><div class="account-details"><small id="accountSteamId">Профиль игрока · BERLIN CASES</small><a class="steam-profile-link" id="steamProfileLink" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ ПРОФИЛЬ STEAM ↗</a></div></div></div><div class="account-meta"><b id="accountState">ONLINE</b>ЛИЧНЫЙ КАБИНЕТ</div></section>
 <div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="inventory" id="inventoryGrid"><div class="muted">Войди, чтобы увидеть инвентарь.</div></section>
 <div class="section-head" id="history"><div><h2>История открытий</h2><span>Все результаты твоих открытий BERLIN CASES</span></div><span id="historyCount">0 ОТКРЫТИЙ</span></div><section class="history-list" id="historyList"><div class="muted">Войди, чтобы увидеть историю.</div></section>
@@ -194,6 +194,44 @@ $('loginSubmit').onclick=()=>auth('login');$('steamLogin').onclick=()=>{
   window.location.href =
     'https://mzglvuukjrkdqvcmdfee.supabase.co/functions/v1/steam-auth?action=start';
 };;
+// Lightweight synthesized case-opening audio. No external files or credits.
+let soundEnabled=true,audioContext=null,soundTimers=[];
+function getAudioContext(){
+ const Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx)return null;
+ if(!audioContext)audioContext=new Ctx();
+ if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+ return audioContext;
+}
+function tone(freq,duration,type='sine',volume=.035,slide=0){
+ if(!soundEnabled)return;
+ const ctx=getAudioContext();if(!ctx)return;
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+ osc.type=type;osc.frequency.setValueAtTime(freq,now);
+ if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),now+duration);
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.008);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.02);
+}
+function clearSoundTimers(){soundTimers.forEach(clearTimeout);soundTimers=[]}
+function rouletteSound(){
+ if(!soundEnabled)return;
+ const ctx=getAudioContext();if(!ctx)return;
+ tone(170,.22,'sawtooth',.045,460);
+ const delays=[120,240,370,510,660,820,990,1170,1360,1560,1770,1990,2220,2460,2710,2970,3240,3520,3810,4110,4420,4740,5070,5410,5760,6120];
+ delays.forEach((delay,i)=>soundTimers.push(setTimeout(()=>tone(900-i*18,.035,'square',.012),delay)));
+}
+function revealSound(rare=false){
+ clearSoundTimers();
+ if(rare){tone(660,.32,'triangle',.055,540);setTimeout(()=>tone(990,.5,'sine',.045,650),110);setTimeout(()=>tone(1320,.65,'sine',.035,400),250)}
+ else{tone(520,.18,'triangle',.04,220);setTimeout(()=>tone(760,.25,'sine',.03,160),100)}
+}
+$('soundToggle').onclick=()=>{
+ soundEnabled=!soundEnabled;
+ $('soundToggle').textContent=soundEnabled?'🔊 ЗВУК: ВКЛ':'🔇 ЗВУК: ВЫКЛ';
+ $('soundToggle').setAttribute('aria-pressed',String(soundEnabled));
+ if(!soundEnabled)clearSoundTimers();else getAudioContext();
+};
 function makeRoulette(pool,winner=null){
  if(!pool?.length){$('roulette').innerHTML='';return}
  const winnerIndex=38;
@@ -260,7 +298,7 @@ async function refresh(){
 $('openBtn').onclick=async()=>{
  if(!user){showAuth();return}if(!selected||busy)return;
  $('result').classList.remove('rare-win');$('roulette').parentElement.classList.remove('rare-drop');
- busy=true;$('openBtn').disabled=true;$('opening').classList.add('is-spinning');$('result').classList.remove('win');$('result').textContent='Сервер выбирает предмет…';
+ busy=true;$('openBtn').disabled=true;$('opening').classList.add('is-spinning');$('result').classList.remove('win');$('result').textContent='Сервер выбирает предмет…';rouletteSound();
  const pool=selected.case_items;makeRoulette(pool);
  const {data,error}=await supabase.rpc('open_case',{p_case_id:selected.id});
  if(error){$('result').textContent='Не удалось открыть: '+error.message;$('opening').classList.remove('is-spinning');busy=false;await refresh();return}
@@ -272,7 +310,7 @@ $('openBtn').onclick=async()=>{
  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
   $('roulette').style.transform=`translateX(${center-itemCenter}px)`;
  },50)));
- setTimeout(async()=>{$('opening').classList.remove('is-spinning');const winRarity=skinRarity(outcome.item_name);$('result').textContent='ВЫПАЛО: '+outcome.item_name+' · '+winRarity.label;$('result').style.setProperty('--win-rarity',winRarity.color);$('result').classList.add('win');if(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary')){$('result').classList.add('rare-win');$('roulette').parentElement.classList.add('rare-drop');$('roulette').parentElement.style.setProperty('--win-rarity',winRarity.color)}busy=false;await refresh()},6800);
+ setTimeout(async()=>{$('opening').classList.remove('is-spinning');const winRarity=skinRarity(outcome.item_name);$('result').textContent='ВЫПАЛО: '+outcome.item_name+' · '+winRarity.label;$('result').style.setProperty('--win-rarity',winRarity.color);$('result').classList.add('win');if(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary')){$('result').classList.add('rare-win');$('roulette').parentElement.classList.add('rare-drop');$('roulette').parentElement.style.setProperty('--win-rarity',winRarity.color)}revealSound(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary'));busy=false;await refresh()},6800);
 };
 async function finishSteamLogin(){
  const url=new URL(window.location.href);
