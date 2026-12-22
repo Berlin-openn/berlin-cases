@@ -229,7 +229,7 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 </section>
 <section class="inventory" id="inventoryGrid"><div class="muted">Войди, чтобы увидеть инвентарь.</div></section>
 <div class="section-head" id="market"><div><h2>BERLIN MARKET</h2><span>Покупай и продавай предметы между игроками за монеты</span></div><span id="marketCount">0 ЛОТОВ</span></div>
-<section class="market-tools"><button class="btn ghost" id="marketRefresh" type="button">ОБНОВИТЬ МАГАЗИН</button><span>Комиссия 0% · Сделки проходят через сервер</span></section>
+<section class="market-tools"><button class="btn ghost" id="marketRefresh" type="button">ОБНОВИТЬ МАГАЗИН</button><span>Комиссия 10% · Продавец получает 90% цены</span></section>
 <section class="market-grid" id="marketGrid"><div class="muted">Загрузка магазина…</div></section>
 <div class="section-head" id="history"><div><h2>История открытий</h2><span>Все результаты твоих открытий BERLIN CASES</span></div><span id="historyCount">0 ОТКРЫТИЙ</span></div><section class="history-list" id="historyList"><div class="muted">Войди, чтобы увидеть историю.</div></section>
 <div class="note">BERLIN CASES — демонстрационный проект с виртуальными монетами. Нет пополнений, вывода средств или передачи реальных предметов. Не вводи пароль Steam на этом сайте. Steam OpenID можно добавить отдельно через безопасный серверный callback.</div>
@@ -448,7 +448,7 @@ async function marketBuy(id,button){
  if(!user||busy||button.disabled)return;button.disabled=true;button.textContent='ПОКУПКА…';
  const {data,error}=await supabase.rpc('market_buy_listing',{p_listing_id:id});
  if(error){button.disabled=false;button.textContent='КУПИТЬ';$('result').textContent='Покупка не выполнена: '+error.message;return}
- const result=Array.isArray(data)?data[0]:data;$('result').textContent='КУПЛЕНО: '+result.item_name+' · −'+Number(result.price).toLocaleString('ru-RU')+' 🪙';await refresh();
+ const result=Array.isArray(data)?data[0]:data;$('result').textContent='КУПЛЕНО: '+result.item_name+' · списано '+Number(result.price).toLocaleString('ru-RU')+' 🪙 · продавцу '+Number(result.seller_receives).toLocaleString('ru-RU')+' · комиссия '+Number(result.commission).toLocaleString('ru-RU')+' 🪙';await refresh();
 }
 async function marketCancel(id,button){
  if(!user||button.disabled)return;button.disabled=true;button.textContent='СНИМАЕМ…';
