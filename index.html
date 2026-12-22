@@ -263,8 +263,8 @@ async function loadCases(){
  const {data,error}=await supabase.from('cases').select('id,name,price,icon,description,sort_order,case_items(name,icon,weight)').eq('active',true).order('sort_order');
  if(error){$('caseGrid').innerHTML='<p class="muted">Ошибка загрузки кейсов: '+error.message+'</p>';$('result').textContent='Проверь SQL-схему и политики доступа.';return}
  cases=data||[];
- $('caseGrid').innerHTML=cases.map(c=>`<article class="case" data-id="${c.id}" style="--case-glow:${casePalette(c.name).glow}"><div class="emoji">${caseCover(c.name)}</div><h3>${safeText(c.name)}</h3><small>${safeText(c.description||'Коллекция BERLIN')}</small><div class="price">🪙 ${Number(c.price).toLocaleString('ru-RU')}</div><button class="btn choose">СМОТРЕТЬ КЕЙС</button></article>`).join('');$('caseCount').textContent=cases.length+' КЕЙСОВ';
- document.querySelectorAll('.case').forEach(el=>el.querySelector('button').onclick=()=>selectCase(el.dataset.id));
+ $('caseGrid').innerHTML=cases.map(c=>`<article class="case" data-id="${c.id}" style="--case-glow:${casePalette(c.name).glow}"><div class="emoji">${caseCover(c.name)}</div><h3>${safeText(c.name)}</h3><small>${safeText(c.description||'Коллекция BERLIN')}</small><div class="price">🪙 ${Number(c.price).toLocaleString('ru-RU')}</div><button class="btn choose">ОТКРЫТЬ КЕЙС</button></article>`).join('');$('caseCount').textContent=cases.length+' КЕЙСОВ';
+ document.querySelectorAll('.case').forEach(el=>el.querySelector('button').onclick=()=>{selectCase(el.dataset.id);$('openBtn').click()});
  if(cases.length)selectCase(cases[0].id);else $('result').textContent='В базе пока нет активных кейсов.';
 }
 function renderDropPreview(c){
