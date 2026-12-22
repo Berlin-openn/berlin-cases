@@ -140,7 +140,7 @@ function makeRoulette(pool,winner=null){
  if(!pool?.length){$('roulette').innerHTML='';return}
  const arr=Array.from({length:27},()=>pool[Math.floor(Math.random()*pool.length)]);
  if(winner)arr[22]={name:winner.item_name,icon:winner.item_icon};
- $('roulette').innerHTML=arr.map(p=>`<div class="item"><div class="skin">${p.icon||'🎯'}</div><strong>${p.name}</strong><small>CS2 ITEM</small></div>`).join('');
+ $('roulette').innerHTML=arr.map(p=>`<div class="item"><div class="skin">${skinArt(p.name,p.icon)}</div><strong>${p.name}</strong><small>CS2 ITEM</small></div>`).join('');
  $('roulette').style.transition='none';$('roulette').style.transform='translateX(0px)';
  requestAnimationFrame(()=>requestAnimationFrame(()=>$('roulette').style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)'));
 }
@@ -148,11 +148,11 @@ async function loadCases(){
  const {data,error}=await supabase.from('cases').select('id,name,price,icon,description,sort_order,case_items(name,icon,weight)').eq('active',true).order('sort_order');
  if(error){$('caseGrid').innerHTML='<p class="muted">Ошибка загрузки кейсов: '+error.message+'</p>';$('result').textContent='Проверь SQL-схему и политики доступа.';return}
  cases=data||[];
- $('caseGrid').innerHTML=cases.map(c=>`<article class="case" data-id="${c.id}"><div class="emoji">${c.icon||'🎁'}</div><h3>${c.name}</h3><small>${c.description||'Коллекция BERLIN'}</small><div class="price">🪙 ${Number(c.price).toLocaleString('ru-RU')}</div><button class="btn choose">СМОТРЕТЬ КЕЙС</button></article>`).join('');$('caseCount').textContent=cases.length+' КЕЙСОВ';
+ $('caseGrid').innerHTML=cases.map(c=>`<article class="case" data-id="${c.id}"><div class="emoji">${skinArt(c.case_items?.[0]?.name,c.icon||'🎁')}</div><h3>${c.name}</h3><small>${c.description||'Коллекция BERLIN'}</small><div class="price">🪙 ${Number(c.price).toLocaleString('ru-RU')}</div><button class="btn choose">СМОТРЕТЬ КЕЙС</button></article>`).join('');$('caseCount').textContent=cases.length+' КЕЙСОВ';
  document.querySelectorAll('.case').forEach(el=>el.querySelector('button').onclick=()=>selectCase(el.dataset.id));
  if(cases.length)selectCase(cases[0].id);else $('result').textContent='В базе пока нет активных кейсов.';
 }
-function renderDropPreview(c){const items=c?.case_items||[];$('dropTitle').textContent=c?c.name+' — содержимое':'Предметы внутри';$('dropTotal').textContent=items.length+' ПРЕДМЕТОВ';if(!items.length){$('dropGrid').innerHTML='<div class="drop-empty">В этом кейсе пока нет предметов.</div>';return}const total=items.reduce((s,x)=>s+Math.max(0,Number(x.weight)||0),0);$('dropGrid').innerHTML=items.map(x=>{const w=Math.max(0,Number(x.weight)||0),chance=total>0?(w/total*100):0;const rare=chance<2?'#b04cff':chance<8?'#d85bff':chance<25?'#438bff':'#8c929c';return '<article class="drop-item" style="--rarity:'+rare+'"><div class="drop-icon">'+(x.icon||'🎯')+'</div><div class="drop-name" title="'+String(x.name||'Предмет').replace(/"/g,'&quot;')+'">'+(x.name||'Предмет')+'</div><div class="drop-chance">'+(total>0?chance.toFixed(2).replace('.',',')+'% веса':'Шанс не указан')+'</div></article>'}).join('')}
+function renderDropPreview(c){const items=c?.case_items||[];$('dropTitle').textContent=c?c.name+' — содержимое':'Предметы внутри';$('dropTotal').textContent=items.length+' ПРЕДМЕТОВ';if(!items.length){$('dropGrid').innerHTML='<div class="drop-empty">В этом кейсе пока нет предметов.</div>';return}const total=items.reduce((s,x)=>s+Math.max(0,Number(x.weight)||0),0);$('dropGrid').innerHTML=items.map(x=>{const w=Math.max(0,Number(x.weight)||0),chance=total>0?(w/total*100):0;const rare=chance<2?'#b04cff':chance<8?'#d85bff':chance<25?'#438bff':'#8c929c';return '<article class="drop-item" style="--rarity:'+rare+'"><div class="drop-icon>'+skinArt(x.name,x.icon)+'</div><div class="drop-name" title="'+String(x.name||'Предмет').replace(/"/g,'&quot;')+'">'+(x.name||'Предмет')+'</div><div class="drop-chance">'+(total>0?chance.toFixed(2).replace('.',',')+'% веса':'Шанс не указан')+'</div></article>'}).join('')}
 $('caseSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('ru');let visible=0;document.querySelectorAll('.case').forEach(el=>{const show=el.textContent.toLocaleLowerCase('ru').includes(q);el.classList.toggle('hidden',!show);if(show)visible++});$('caseCount').textContent=visible+' ИЗ '+cases.length+' КЕЙСОВ'});
 function selectCase(id){selected=cases.find(c=>String(c.id)===String(id))||null;if(!selected)return;document.querySelectorAll('.case').forEach(el=>el.classList.toggle('selected',el.dataset.id===String(id)));$('openingTitle').textContent=selected.name;$('result').classList.remove('win');$('result').textContent='Кейс выбран. Удачи с дропом.';makeRoulette(selected.case_items);renderDropPreview(selected);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА 🪙 '+selected.price}
 async function refresh(){
@@ -166,7 +166,7 @@ async function refresh(){
  if(profile.error){$('balance').textContent='ошибка';$('result').textContent='Профиль не найден. Проверь, что SQL trigger создан: '+profile.error.message}
  else $('balance').textContent=Number(profile.data.balance).toLocaleString('ru-RU');
  if(inv.error){$('inventoryGrid').innerHTML='<div class="muted">Ошибка инвентаря: '+inv.error.message+'</div>'}
- else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>`<div class="inv"><div>${x.item_icon}</div><strong>${x.item_name}</strong><small>${x.case_name}</small></div>`).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
+ else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>`<div class="inv"><div>${skinArt(x.item_name,x.item_icon)}</div><strong>${x.item_name}</strong><small>${x.case_name}</small></div>`).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
  $('invCount').textContent=(inv.data?.length||0)+' предметов';$('openBtn').disabled=!selected||busy;
 }
 $('openBtn').onclick=async()=>{
