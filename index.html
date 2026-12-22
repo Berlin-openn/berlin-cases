@@ -117,6 +117,18 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 @media(max-width:850px){.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.profile-stats{gap:7px}.profile-stat{padding:11px 9px}.profile-stat span{font-size:8px;line-height:1.35}.profile-stat strong{font-size:17px}}
 
+
+/* BERLIN item upgrade */
+.upgrade-panel{display:none;margin:0 0 15px;padding:17px;border:1px solid #6b2935;border-radius:13px;background:radial-gradient(circle at 0 0,#ed102b20,transparent 55%),linear-gradient(145deg,#1b1114,#111113)}
+.upgrade-panel.visible{display:block}.upgrade-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.upgrade-head strong{display:block;font-size:14px;letter-spacing:.04em}.upgrade-head small{display:block;margin-top:3px;color:#a6a0a2;font-size:11px}
+.upgrade-chance{color:#ff6574;font-size:22px;font-weight:950;white-space:nowrap}
+.upgrade-label{display:block;margin:10px 0 6px;color:#9a9295;font-size:9px;font-weight:950;letter-spacing:.12em}
+.upgrade-select{width:100%;padding:12px;border:1px solid #44343a;border-radius:9px;background:#0d0d0f;color:#fff;font:inherit}
+.upgrade-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.upgrade-foot>span{color:#aaa0a3;font-size:11px}.upgrade-result{min-height:20px;margin-top:9px;color:#ff8794;font-size:12px;font-weight:850}
+.inv-upgrade{margin-top:7px;width:100%;padding:8px 7px;font-size:10px;border-radius:7px}
+@media(max-width:600px){.upgrade-panel{padding:13px}.upgrade-foot{align-items:stretch}.upgrade-foot .btn{width:100%}.upgrade-head small{max-width:245px}}
 </style>
 </head>
 <body>
@@ -138,7 +150,14 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 <section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Результат выбирается базой данных и сохраняется в аккаунте.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button class="btn ghost" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК: ВКЛ</button><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></div></section>
 
 
-<div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="inventory" id="inventoryGrid"><div class="muted">Войди, чтобы увидеть инвентарь.</div></section>
+<div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="upgrade-panel" id="upgradePanel">
+ <div class="upgrade-head"><div><strong>⚡ АПГРЕЙД ПРЕДМЕТА</strong><small id="upgradeSourceLabel">Выбери предмет в инвентаре и улучши его до предмета из более дорогого кейса.</small></div><span class="upgrade-chance" id="upgradeChance">—%</span></div>
+ <label class="upgrade-label" for="upgradeTarget">ЦЕЛЕВОЙ ПРЕДМЕТ</label>
+ <select id="upgradeTarget" class="upgrade-select"><option value="">Сначала выбери исходный предмет</option></select>
+ <div class="upgrade-foot"><span id="upgradeInfo">Шанс будет рассчитан автоматически.</span><button class="btn" id="upgradeRun" type="button" disabled>ЗАПУСТИТЬ АПГРЕЙД</button></div>
+ <div class="upgrade-result" id="upgradeResult" aria-live="polite"></div>
+</section>
+<section class="inventory" id="inventoryGrid"><div class="muted">Войди, чтобы увидеть инвентарь.</div></section>
 <div class="section-head" id="history"><div><h2>История открытий</h2><span>Все результаты твоих открытий BERLIN CASES</span></div><span id="historyCount">0 ОТКРЫТИЙ</span></div><section class="history-list" id="historyList"><div class="muted">Войди, чтобы увидеть историю.</div></section>
 <div class="note">BERLIN CASES — демонстрационный проект с виртуальными монетами. Нет пополнений, вывода средств или передачи реальных предметов. Не вводи пароль Steam на этом сайте. Steam OpenID можно добавить отдельно через безопасный серверный callback.</div>
 </main>
@@ -151,7 +170,7 @@ const SUPABASE_URL = 'https://mzglvuukjrkdqvcmdfee.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_evM5S9dZ8gX4GH8dkbpvUw_SeSJDnLy';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-let cases=[],selected=null,busy=false,user=null;
+let cases=[],selected=null,busy=false,user=null,upgradeSource=null;
 let skinByName=new Map();
 const SKIN_CATALOG_URL='https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json';
 function normSkinName(s){return String(s||'').toLowerCase().replace(/[™®]/g,'').replace(/^★\s*/,'').replace(/\s*\\(.*?\\)$/,'').replace(/\s+/g,' ').trim()}
@@ -285,7 +304,7 @@ function caseCover(name){
 }
 
 async function loadCases(){
- const {data,error}=await supabase.from('cases').select('id,name,price,icon,description,sort_order,case_items(name,icon,weight)').eq('active',true).order('sort_order');
+ const {data,error}=await supabase.from('cases').select('id,name,price,icon,description,sort_order,case_items(id,case_id,name,icon,weight)').eq('active',true).order('sort_order');
  if(error){$('caseGrid').innerHTML='<p class="muted">Ошибка загрузки кейсов: '+error.message+'</p>';$('result').textContent='Проверь SQL-схему и политики доступа.';return}
  cases=data||[];
  $('caseGrid').innerHTML=cases.map(c=>`<article class="case" data-id="${c.id}" style="--case-glow:${casePalette(c.name).glow}"><div class="emoji">${caseCover(c.name)}</div><h3>${safeText(c.name)}</h3><small>${safeText(c.description||'Коллекция BERLIN')}</small><div class="price">🪙 ${Number(c.price).toLocaleString('ru-RU')}</div><button class="btn choose">ОТКРЫТЬ КЕЙС</button></article>`).join('');$('caseCount').textContent=cases.length+' КЕЙСОВ';
@@ -333,6 +352,46 @@ $('claimBonus').onclick=async()=>{
  else{bonusNextAt=data?.next_claim_at?new Date(data.next_claim_at).getTime():null;$('bonusStatus').textContent='Сегодня бонус уже получен.'}
  updateBonusCountdown();
 };
+
+function upgradeValue(caseName){const c=cases.find(x=>x.name===caseName);return c?Math.max(1,Math.floor(Number(c.price)*.35)):0}
+function selectUpgradeSource(id,name,caseName){
+ const value=upgradeValue(caseName);if(!value)return;
+ upgradeSource={id,name,caseName,value};
+ $('upgradePanel').classList.add('visible');
+ $('upgradeSourceLabel').textContent='Исходный предмет: '+name+' · оценка '+value.toLocaleString('ru-RU')+' 🪙';
+ $('upgradeResult').textContent='';
+ const options=cases.flatMap(c=>(c.case_items||[]).filter(item=>Math.max(1,Math.floor(Number(c.price)*.35))>value).map(item=>({id:item.id,name:item.name,caseName:c.name,casePrice:Number(c.price)})));
+ $('upgradeTarget').innerHTML='<option value="">Выбери предмет для апгрейда</option>'+options.map(x=>'<option value="'+safeText(x.id)+'">'+safeText(x.name)+' · '+safeText(x.caseName)+'</option>').join('');
+ $('upgradeChance').textContent='—%';$('upgradeInfo').textContent=options.length?'Шанс зависит от стоимости исходного и целевого кейсов.':'Нет доступных предметов для улучшения.';
+ $('upgradeRun').disabled=true;
+ $('upgradePanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function updateUpgradePreview(){
+ const id=$('upgradeTarget').value;
+ const target=cases.flatMap(c=>(c.case_items||[]).map(item=>({id:item.id,name:item.name,caseName:c.name,casePrice:Number(c.price)}))).find(x=>String(x.id)===String(id));
+ if(!upgradeSource||!target){$('upgradeChance').textContent='—%';$('upgradeInfo').textContent='Выбери целевой предмет.';$('upgradeRun').disabled=true;return}
+ const targetValue=Math.max(1,Math.floor(target.casePrice*.35));
+ if(targetValue<=upgradeSource.value){$('upgradeChance').textContent='0%';$('upgradeInfo').textContent='Нужен предмет из более дорогого кейса.';$('upgradeRun').disabled=true;return}
+ const chance=Math.max(5,Math.min(75,Math.floor(upgradeSource.value/targetValue*100)));
+ $('upgradeChance').textContent=chance+'%';
+ $('upgradeInfo').textContent='При успехе получишь '+target.name+'. При неудаче исходный предмет сгорит.';
+ $('upgradeRun').disabled=busy;
+}
+$('upgradeTarget').addEventListener('change',updateUpgradePreview);
+$('upgradeRun').onclick=async()=>{
+ if(!user||!upgradeSource||!$('upgradeTarget').value||busy)return;
+ busy=true;$('upgradeRun').disabled=true;$('upgradeRun').textContent='ПРОВЕРЯЕМ ШАНС…';
+ $('upgradeResult').textContent='Апгрейд выполняется на сервере…';
+ const {data,error}=await supabase.rpc('upgrade_inventory_item',{p_inventory_id:upgradeSource.id,p_target_case_item_id:$('upgradeTarget').value});
+ if(error){$('upgradeResult').textContent='Ошибка: '+error.message;busy=false;$('upgradeRun').textContent='ЗАПУСТИТЬ АПГРЕЙД';updateUpgradePreview();return}
+ const result=Array.isArray(data)?data[0]:data;
+ if(result?.succeeded){$('upgradeResult').textContent='УСПЕХ! Получен предмет: '+result.target_item_name+' · шанс '+result.chance+'%';}
+ else{$('upgradeResult').textContent='НЕУДАЧА. Предмет '+(result?.source_item_name||'')+' потерян. Шанс был '+(result?.chance??'?')+'%.'}
+ upgradeSource=null;$('upgradeSourceLabel').textContent='Выбери предмет в инвентаре и улучши его до предмета из более дорогого кейса.';
+ $('upgradeTarget').innerHTML='<option value="">Сначала выбери исходный предмет</option>';$('upgradeChance').textContent='—%';$('upgradeInfo').textContent='Выбери предмет в инвентаре.';$('upgradeRun').textContent='ЗАПУСТИТЬ АПГРЕЙД';
+ busy=false;await refresh();
+};
+
 async function sellInventoryItem(itemId,button){
  if(!user||button.disabled)return;
  const original=button.textContent;button.disabled=true;button.textContent='ПРОДАЁМ…';
@@ -360,8 +419,9 @@ async function refresh(){
  if(profile.error){$('balance').textContent='ошибка';$('result').textContent='Профиль не найден. Проверь, что SQL trigger создан: '+profile.error.message}
  else $('balance').textContent=Number(profile.data.balance).toLocaleString('ru-RU');
  if(inv.error){$('inventoryGrid').innerHTML='<div class="muted">Ошибка инвентаря: '+inv.error.message+'</div>'}
- else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>{const sourceCase=cases.find(k=>k.name===x.case_name);const sellValue=sourceCase?Math.max(1,Math.floor(Number(sourceCase.price)*.35)):0;return '<div class="inv rarity-card" style="'+rarityStyle(x.item_name)+'"><div>'+skinArt(x.item_name,x.item_icon)+'</div><strong>'+safeText(x.item_name)+'</strong>'+rarityTag(x.item_name)+'<small>'+safeText(x.case_name)+'</small><span class="inv-value">Продажа: +'+sellValue.toLocaleString('ru-RU')+' 🪙</span><button class="btn ghost inv-sell" type="button" data-sell-id="'+safeText(x.id)+'" '+(sellValue?'':'disabled')+'>ПРОДАТЬ</button></div>'}).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
+ else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>{const sourceCase=cases.find(k=>k.name===x.case_name);const sellValue=sourceCase?Math.max(1,Math.floor(Number(sourceCase.price)*.35)):0;return '<div class="inv rarity-card" style="'+rarityStyle(x.item_name)+'"><div>'+skinArt(x.item_name,x.item_icon)+'</div><strong>'+safeText(x.item_name)+'</strong>'+rarityTag(x.item_name)+'<small>'+safeText(x.case_name)+'</small><span class="inv-value">Продажа: +'+sellValue.toLocaleString('ru-RU')+' 🪙</span><button class="btn ghost inv-sell" type="button" data-sell-id="'+safeText(x.id)+'" '+(sellValue?'':'disabled')+'>ПРОДАТЬ</button><button class="btn ghost inv-upgrade" type="button" data-upgrade-id="'+safeText(x.id)+'" data-upgrade-name="'+safeText(x.item_name)+'" data-upgrade-case="'+safeText(x.case_name)+'">АПГРЕЙД</button></div>'}).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
  document.querySelectorAll('[data-sell-id]').forEach(button=>button.onclick=()=>sellInventoryItem(button.dataset.sellId,button));
+ document.querySelectorAll('[data-upgrade-id]').forEach(button=>button.onclick=()=>selectUpgradeSource(button.dataset.upgradeId,button.dataset.upgradeName,button.dataset.upgradeCase));
  $('invCount').textContent=(inv.data?.length||0)+' предметов';if(history.error){$('historyList').innerHTML='<div class="history-empty">Не удалось загрузить историю: '+safeText(history.error.message)+'</div>'; $('historyCount').textContent='—'}else{const rows=history.data||[];$('historyCount').textContent=rows.length+' ОТКРЫТИЙ';$('historyList').innerHTML=rows.length?rows.map(x=>{const d=new Date(x.created_at);const date=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const caseName=x.cases?.name||'Кейс BERLIN';return '<article class="history-row rarity-card" style="'+rarityStyle(x.item_name)+'"><div class="history-art">'+skinArt(x.item_name,x.item_icon)+'</div><div class="history-info"><strong>'+safeText(x.item_name)+'</strong>'+rarityTag(x.item_name)+'<small>'+safeText(caseName)+'</small></div><div class="history-cost">− 🪙 '+Number(x.price_paid).toLocaleString('ru-RU')+'<time class="history-date">'+date+'</time></div></article>'}).join(''):'<div class="history-empty">Пока нет открытий. Выбери кейс и сделай первый дроп!</div>'}$('openBtn').disabled=!selected||busy;
 }
 $('openBtn').onclick=async()=>{
