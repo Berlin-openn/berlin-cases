@@ -620,6 +620,6 @@ async function finishSteamLogin(){
  if(data?.session){user=data.user;await refresh();$('result').textContent='Вход через Steam выполнен успешно!';}
 }
 supabase.auth.onAuthStateChange(()=>setTimeout(refresh,0));
-await finishSteamLogin();await loadSkinCatalog();await loadCases();await refresh();
+await finishSteamLogin();await loadSkinCatalog();await loadCases();await refresh();await loadMarket();
 </script>
 </body></html>
