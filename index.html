@@ -245,6 +245,37 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .leaderboard-empty{text-align:center!important;color:#918990!important;padding:24px!important}
 .leaderboard-foot{margin-top:12px;color:#777078;font-size:9px;font-weight:900;letter-spacing:.12em}
 @media(max-width:600px){.leaderboard{padding:15px 11px}.leaderboard-head{align-items:flex-start}.leaderboard-head p{max-width:220px}.leaderboard-refresh{font-size:9px;padding:8px}}
+
+/* BERLIN public player cards */
+.leaderboard-player-button{padding:0;border:0;background:none;color:#f3edf0;font:inherit;font-weight:850;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#ff657466;text-underline-offset:3px}
+.leaderboard-player-button:hover{color:#ff8792;text-decoration-color:#ff6574}
+.player-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px}
+.player-modal.visible{display:flex}
+.player-modal-backdrop{position:absolute;inset:0;background:#050407d9;backdrop-filter:blur(8px)}
+.player-modal-card{position:relative;z-index:1;width:min(620px,100%);max-height:min(88vh,780px);overflow:auto;padding:25px;border:1px solid #51343d;border-radius:17px;background:linear-gradient(145deg,#20171b,#101012);box-shadow:0 24px 90px #000b}
+.player-modal-close{position:absolute;right:13px;top:10px;width:36px;height:36px;border:1px solid #55434a;border-radius:9px;background:#21191d;color:#fff;font-size:25px;cursor:pointer}
+.player-modal-head{display:flex;align-items:center;gap:15px;padding-right:35px}
+.player-modal-head img{width:68px;height:68px;flex:0 0 68px;object-fit:cover;border-radius:50%;border:2px solid #777;box-shadow:0 0 0 4px #7772}
+.player-modal-head img.frame-bronze{border-color:#b8794b;box-shadow:0 0 0 4px #b8794b44,0 0 20px #b8794b55}
+.player-modal-head img.frame-silver{border-color:#b8c5d6;box-shadow:0 0 0 4px #b8c5d644,0 0 20px #b8c5d655}
+.player-modal-head img.frame-gold{border-color:#f0bd42;box-shadow:0 0 0 4px #f0bd4244,0 0 22px #f0bd4266}
+.player-modal-head img.frame-legend{border-color:#d45cff;box-shadow:0 0 0 4px #d45cff44,0 0 25px #d45cff77}
+.player-modal-head h2{margin:4px 0 0;font-size:clamp(20px,4vw,27px);overflow-wrap:anywhere}
+.player-modal-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0}
+.player-modal-stats>div{padding:12px 10px;border:1px solid #382b30;border-radius:9px;background:#171316;min-width:0}
+.player-modal-stats small{display:block;color:#8f858b;font-size:8px;font-weight:950;letter-spacing:.08em}
+.player-modal-stats strong{display:block;margin-top:6px;color:#ff7180;font-size:19px;font-weight:950;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.player-modal-inventory-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 10px}
+.player-modal-inventory-head h3{margin:0;font-size:16px}
+.player-modal-inventory-head span{color:#827880;font-size:8px;font-weight:900;letter-spacing:.08em}
+.player-modal-inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.player-public-item{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid #352b30;border-radius:9px;background:#171316}
+.player-public-item-art{width:54px;height:42px;display:grid;place-items:center;flex:0 0 54px}
+.player-public-item-art img{width:100%;height:100%;object-fit:contain}
+.player-public-item-copy{min-width:0}
+.player-public-item-copy strong{display:block;font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+.player-public-item-copy small{display:block;margin-top:4px;color:#928890;font-size:9px}
+@media(max-width:520px){.player-modal{padding:9px}.player-modal-card{padding:19px 13px}.player-modal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.player-modal-inventory{grid-template-columns:1fr}.player-modal-head img{width:58px;height:58px;flex-basis:58px}}
 </style>
 </head>
 <body>
@@ -499,6 +530,25 @@ $('claimBonus').onclick=async()=>{
 
 
 
+async function openPlayerProfile(playerId){
+ const modal=$('playerModal'),grid=$('playerModalInventory');
+ if(!playerId)return;
+ modal.classList.add('visible');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ $('playerModalName').textContent='Загружаем…';$('playerModalInventory').innerHTML='<div class="leaderboard-empty">Загружаем профиль…</div>';
+ const {data,error}=await supabase.rpc('berlin_public_profile',{p_user_id:playerId});
+ if(error||!data){$('playerModalName').textContent='Профиль недоступен';grid.innerHTML='<div class="leaderboard-empty">Не удалось загрузить профиль игрока.</div>';console.error('BERLIN public profile:',error);return}
+ const level=Number(data.level||1),tier=level>=10?'legend':level>=5?'gold':level>=3?'silver':level>=2?'bronze':'recruit',title=level>=10?'ЛЕГЕНДА BERLIN':level>=5?'ОПЫТНЫЙ ИГРОК':level>=3?'ОХОТНИК ЗА ДРОПАМИ':level>=2?'НОВИЧОК BERLIN':'НОВИЧОК';
+ $('playerModalName').textContent=data.player_name||'Игрок BERLIN';
+ const badge=$('playerModalRank');badge.className='rank-badge rank-'+tier;badge.textContent='◆ '+title;
+ const avatar=$('playerModalAvatar');avatar.className=tier==='recruit'?'':'frame-'+tier;avatar.src=typeof data.avatar_url==='string'&&data.avatar_url.startsWith('https://')?data.avatar_url:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2224%22 fill=%22%237c0014%22/%3E%3Ctext x=%2224%22 y=%2232%22 text-anchor=%22middle%22 font-size=%2225%22 fill=%22white%22%3EB%3C/text%3E%3C/svg%3E';
+ $('playerModalLevel').textContent=level.toLocaleString('ru-RU');$('playerModalXp').textContent=Number(data.xp||0).toLocaleString('ru-RU');$('playerModalOpenings').textContent=Number(data.total_openings||0).toLocaleString('ru-RU');$('playerModalCount').textContent=Number(data.inventory_count||0).toLocaleString('ru-RU');
+ const items=Array.isArray(data.inventory)?data.inventory:[];
+ grid.innerHTML=items.length?items.map(item=>'<article class="player-public-item"><div class="player-public-item-art">'+skinArt(item.item_name,safeText(item.item_icon||'🎯'))+'</div><div class="player-public-item-copy"><strong>'+safeText(item.item_name)+'</strong><small>'+safeText(item.case_name||'BERLIN CASES')+'</small></div></article>').join(''):'<div class="leaderboard-empty">Инвентарь пока пуст.</div>';
+}
+function closePlayerProfile(){const modal=$('playerModal');modal.classList.remove('visible');modal.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+$('playerModalClose').addEventListener('click',closePlayerProfile);
+$('playerModal').addEventListener('click',event=>{if(event.target.hasAttribute('data-player-close'))closePlayerProfile()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closePlayerProfile()});
 async function loadLeaderboard(){
  const rows=$('leaderboardRows'),refreshButton=$('leaderboardRefresh');
  if(rows)rows.innerHTML='<tr><td colspan="5" class="leaderboard-empty">Обновляем рейтинг…</td></tr>';
@@ -508,7 +558,8 @@ async function loadLeaderboard(){
  if(error){if(rows)rows.innerHTML='<tr><td colspan="5" class="leaderboard-empty">Не удалось загрузить рейтинг.</td></tr>';console.error('BERLIN leaderboard:',error);return}
  const players=data||[];
  if(!players.length){rows.innerHTML='<tr><td colspan="5" class="leaderboard-empty">Пока нет игроков в рейтинге. Открой первый кейс!</td></tr>';$('leaderboardFoot').textContent='РЕЙТИНГ ПОЯВИТСЯ ПОСЛЕ ПЕРВЫХ ИГРОВЫХ РЕЗУЛЬТАТОВ';return}
- rows.innerHTML=players.map((p,index)=>{const level=Number(p.player_level||1),tier=level>=10?'legend':level>=5?'gold':level>=3?'silver':level>=2?'bronze':'recruit';const title=level>=10?'ЛЕГЕНДА':level>=5?'ЗОЛОТО':level>=3?'СЕРЕБРО':level>=2?'БРОНЗА':'НОВИЧОК';const place=index===0?'🥇':index===1?'🥈':index===2?'🥉':String(index+1);return '<tr><td class="leaderboard-place">'+place+'</td><td class="leaderboard-player">'+safeText(p.player_name||'Игрок BERLIN')+'</td><td><span class="leaderboard-rank '+(tier==='legend'?'legend':tier==='gold'?'gold':'')+'">'+title+' · '+level+'</span></td><td>'+Number(p.total_openings||0).toLocaleString('ru-RU')+'</td><td class="leaderboard-xp">'+Number(p.xp||0).toLocaleString('ru-RU')+' XP</td></tr>'}).join('');
+ rows.innerHTML=players.map((p,index)=>{const level=Number(p.player_level||1),tier=level>=10?'legend':level>=5?'gold':level>=3?'silver':level>=2?'bronze':'recruit';const title=level>=10?'ЛЕГЕНДА':level>=5?'ЗОЛОТО':level>=3?'СЕРЕБРО':level>=2?'БРОНЗА':'НОВИЧОК';const place=index===0?'🥇':index===1?'🥈':index===2?'🥉':String(index+1);return '<tr><td class="leaderboard-place">'+place+'</td><td class="leaderboard-player"><button class="leaderboard-player-button" type="button" data-player-profile="'+safeText(p.user_id)+'">'+safeText(p.player_name||'Игрок BERLIN')+'</button></td><td><span class="leaderboard-rank '+(tier==='legend'?'legend':tier==='gold'?'gold':'')+'">'+title+' · '+level+'</span></td><td>'+Number(p.total_openings||0).toLocaleString('ru-RU')+'</td><td class="leaderboard-xp">'+Number(p.xp||0).toLocaleString('ru-RU')+' XP</td></tr>'}).join('');
+ document.querySelectorAll('[data-player-profile]').forEach(button=>button.onclick=()=>openPlayerProfile(button.dataset.playerProfile));
  $('leaderboardFoot').textContent='В РЕЙТИНГЕ: '+players.length+' ИГРОКОВ · СОРТИРОВКА ПО XP';
 }
 async function loadLevelRewards(){
@@ -743,4 +794,4 @@ async function finishSteamLogin(){
 supabase.auth.onAuthStateChange(()=>setTimeout(refresh,0));
 await finishSteamLogin();await loadSkinCatalog();await loadCases();await refresh();await loadMarket();
 </script>
-</body></html>
+<div class="player-modal" id="playerModal" aria-hidden="true"><div class="player-modal-backdrop" data-player-close></div><section class="player-modal-card" role="dialog" aria-modal="true" aria-labelledby="playerModalName"><button class="player-modal-close" id="playerModalClose" type="button" aria-label="Закрыть">×</button><div class="player-modal-head"><img id="playerModalAvatar" alt="Аватар игрока" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div><div class="eyebrow">BERLIN PLAYER PROFILE</div><h2 id="playerModalName">Игрок BERLIN</h2><span class="rank-badge rank-recruit" id="playerModalRank">◆ НОВИЧОК</span></div></div><div class="player-modal-stats"><div><small>УРОВЕНЬ</small><strong id="playerModalLevel">1</strong></div><div><small>BERLIN XP</small><strong id="playerModalXp">0</strong></div><div><small>ОТКРЫТИЯ</small><strong id="playerModalOpenings">0</strong></div><div><small>В ИНВЕНТАРЕ</small><strong id="playerModalCount">0</strong></div></div><div class="player-modal-inventory-head"><h3>Инвентарь игрока</h3><span>ПОСЛЕДНИЕ 30 ПРЕДМЕТОВ</span></div><div class="player-modal-inventory" id="playerModalInventory"><div class="leaderboard-empty">Загружаем профиль…</div></div></section></div></body></html>
