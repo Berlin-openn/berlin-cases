@@ -106,12 +106,26 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 @keyframes rareReveal{0%{opacity:0;transform:scale(.82);filter:blur(5px)}65%{opacity:1;transform:scale(1.08);filter:blur(0)}100%{transform:scale(1)}}
 .roulette-wrap.rare-drop{box-shadow:0 0 0 1px var(--win-rarity),0 0 42px color-mix(in srgb,var(--win-rarity) 25%,transparent)}
 @media(prefers-reduced-motion:reduce){#result.rare-win{animation:none}}
+
+/* BERLIN player profile statistics */
+.profile-stats{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 8px}
+.profile-stats.visible{display:grid}
+.profile-stat{padding:14px 16px;border:1px solid #332a2d;border-radius:11px;background:linear-gradient(145deg,#191416,#111113);min-width:0}
+.profile-stat span{display:block;color:#89858a;font-size:9px;font-weight:900;letter-spacing:.1em}
+.profile-stat strong{display:block;margin-top:5px;color:#ff6574;font-size:21px;font-weight:950;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.profile-stats{gap:7px}.profile-stat{padding:11px 9px}.profile-stat span{font-size:8px;line-height:1.35}.profile-stat strong{font-size:17px}}
+
 </style>
 </head>
 <body>
 <header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#opening">Открытие</a><a href="#inventory">Инвентарь</a><a href="#history">История</a></nav><div class="right"><div class="balance">🪙 <span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
 <main>
 <section class="account-panel" id="accountPanel"><div class="account-main"><img class="account-avatar" id="accountAvatar" alt="Аватар профиля" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div class="account-copy"><strong id="accountEmail">Аккаунт BERLIN</strong><div class="account-details"><small id="accountSteamId">Профиль игрока · BERLIN CASES</small><a class="steam-profile-link" id="steamProfileLink" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ ПРОФИЛЬ STEAM ↗</a></div></div></div><div class="account-meta"><b id="accountState">ONLINE</b>ЛИЧНЫЙ КАБИНЕТ</div></section>
+<section class="profile-stats" id="profileStats" aria-label="Статистика профиля">
+  <div class="profile-stat"><span>ОТКРЫТИЯ КЕЙСОВ</span><strong id="profileOpenings">—</strong></div>
+  <div class="profile-stat"><span>ПОТРАЧЕНО МОНЕТ</span><strong id="profileSpent">—</strong></div>
+  <div class="profile-stat"><span>ПРЕДМЕТОВ В ИНВЕНТАРЕ</span><strong id="profileItems">—</strong></div>
+</section>
 <section class="daily-bonus" id="dailyBonus"><div class="bonus-copy"><strong>🎁 Ежедневный бонус BERLIN</strong><small>Забирай 100 виртуальных монет каждые 24 часа.</small></div><div class="bonus-action"><span class="bonus-status" id="bonusStatus">Проверяем бонус…</span><button class="btn" id="claimBonus" type="button" disabled>ЗАБРАТЬ 100 🪙</button></div></section>
 
 <section class="hero"><div><div class="eyebrow">НОВЫЙ УРОВЕНЬ ОТКРЫТИЙ</div><h1>ТВОЙ ДРОП.<br><span>ТВОЙ МОМЕНТ.</span></h1><p>Открывай кейсы, собирай коллекцию и лови редкие предметы CS2.</p><div class="hero-actions"><a class="btn" href="#cases" style="text-decoration:none">ВЫБРАТЬ КЕЙС</a><a class="btn ghost" href="#opening" style="text-decoration:none">КАК ЭТО РАБОТАЕТ</a></div></div><div class="hero-art">🎁</div></section>
@@ -318,14 +332,18 @@ $('claimBonus').onclick=async()=>{
 };
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();user=session?.user||null;
- $('authBtn').textContent=user?'Выйти':'Войти';$('accountPanel').classList.toggle('visible',!!user);if(user){const meta=user.user_metadata||{};const steamId=meta.steam_id||'';const displayName=meta.steam_display_name||meta.full_name||meta.name||user.email||'Игрок BERLIN';const avatar=meta.steam_avatar_url||meta.avatar_url||'';$('accountEmail').textContent=displayName;$('accountSteamId').textContent=steamId?'STEAM ID: '+steamId:'ПРОФИЛЬ BERLIN CASES';$('accountAvatar').src=avatar||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2224%22 fill=%22%237c0014%22/%3E%3Ctext x=%2224%22 y=%2232%22 text-anchor=%22middle%22 font-size=%2225%22 fill=%22white%22%3EB%3C/text%3E%3C/svg%3E';const link=$('steamProfileLink');if(steamId){link.href='https://steamcommunity.com/profiles/'+encodeURIComponent(steamId);link.hidden=false}else{link.hidden=true} $('accountState').textContent='ONLINE'}
+ $('authBtn').textContent=user?'Выйти':'Войти';$('accountPanel').classList.toggle('visible',!!user);$('profileStats').classList.toggle('visible',!!user);if(user){const meta=user.user_metadata||{};const steamId=meta.steam_id||'';const displayName=meta.steam_display_name||meta.full_name||meta.name||user.email||'Игрок BERLIN';const avatar=meta.steam_avatar_url||meta.avatar_url||'';$('accountEmail').textContent=displayName;$('accountSteamId').textContent=steamId?'STEAM ID: '+steamId:'ПРОФИЛЬ BERLIN CASES';$('accountAvatar').src=avatar||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2224%22 fill=%22%237c0014%22/%3E%3Ctext x=%2224%22 y=%2232%22 text-anchor=%22middle%22 font-size=%2225%22 fill=%22white%22%3EB%3C/text%3E%3C/svg%3E';const link=$('steamProfileLink');if(steamId){link.href='https://steamcommunity.com/profiles/'+encodeURIComponent(steamId);link.hidden=false}else{link.hidden=true} $('accountState').textContent='ONLINE'}
  if(!user){$('dailyBonus').classList.remove('visible');if(bonusClock)clearInterval(bonusClock);bonusNextAt=null;$('balance').textContent='—';$('invCount').textContent='0 предметов';$('inventoryGrid').innerHTML='<div class="muted">Войди, чтобы увидеть инвентарь.</div>';$('openBtn').disabled=true;$('result').textContent='Войди или создай аккаунт, чтобы открыть кейсы.';return}
  await loadBonusStatus();
- const [profile,inv,history]=await Promise.all([
+ const [profile,inv,history,profileStats]=await Promise.all([
   supabase.from('profiles').select('balance').eq('id',user.id).single(),
   supabase.from('inventory').select('id,item_name,item_icon,case_name,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(40),
-  supabase.from('opening_history').select('id,item_name,item_icon,price_paid,created_at,cases(name)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100)
+  supabase.from('opening_history').select('id,item_name,item_icon,price_paid,created_at,cases(name)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100),
+  supabase.rpc('berlin_profile_stats')
  ]);
+ const stats=Array.isArray(profileStats.data)?profileStats.data[0]:profileStats.data;
+ if(profileStats.error){console.error('Profile stats:',profileStats.error);$('profileOpenings').textContent='—';$('profileSpent').textContent='—';$('profileItems').textContent='—'}
+ else{$('profileOpenings').textContent=Number(stats?.total_openings||0).toLocaleString('ru-RU');$('profileSpent').textContent=Number(stats?.total_spent||0).toLocaleString('ru-RU')+' 🪙';$('profileItems').textContent=Number(stats?.inventory_count||0).toLocaleString('ru-RU')}
  if(profile.error){$('balance').textContent='ошибка';$('result').textContent='Профиль не найден. Проверь, что SQL trigger создан: '+profile.error.message}
  else $('balance').textContent=Number(profile.data.balance).toLocaleString('ru-RU');
  if(inv.error){$('inventoryGrid').innerHTML='<div class="muted">Ошибка инвентаря: '+inv.error.message+'</div>'}
