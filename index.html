@@ -156,6 +156,25 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 @keyframes upgradeBurn{to{transform:scale(.5) rotate(-12deg);opacity:.12;filter:grayscale(1) blur(3px)}}
 @media(prefers-reduced-motion:reduce){.upgrade-arena.running:before,.upgrade-arena.running .upgrade-energy b,.upgrade-arena.running .upgrade-energy:before,.upgrade-arena.running .upgrade-energy:after,.upgrade-arena.running .upgrade-art,.upgrade-arena.failure .upgrade-item-source .upgrade-art{animation:none}}
 @media(max-width:600px){.upgrade-arena{min-height:155px;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);padding:12px 5px}.upgrade-art{width:64px;height:64px}.upgrade-item strong{font-size:9px}}
+
+/* BERLIN five-item trade-up contract */
+.contract-panel{margin:0 0 15px;padding:17px;border:1px solid #55402a;border-radius:13px;background:radial-gradient(circle at 50% 0,#e5a32a1c,transparent 58%),linear-gradient(145deg,#191612,#111113)}
+.contract-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.contract-head strong{display:block;font-size:14px;letter-spacing:.04em}.contract-head small{display:block;margin-top:4px;color:#a6a0a2;font-size:11px;line-height:1.45}
+.contract-count{font-size:19px;font-weight:950;color:#e8b65b;white-space:nowrap}.contract-meter{height:5px;margin:13px 0 9px;border-radius:9px;background:#30271c;overflow:hidden}.contract-meter i{display:block;width:0;height:100%;background:linear-gradient(90deg,#9c641e,#f4c66b);transition:width .25s}
+.contract-preview{min-height:18px;color:#b8a98e;font-size:11px}.contract-arena{position:relative;display:grid;place-items:center;align-content:center;gap:7px;min-height:145px;margin:12px 0;padding:14px;overflow:hidden;border:1px solid #403323;border-radius:11px;background:radial-gradient(circle,#b27b2728,transparent 58%),#0e0e10}
+.contract-result-art{display:grid;place-items:center;width:78px;height:78px;border:1px solid #71552e;border-radius:13px;background:linear-gradient(145deg,#282015,#111);font-size:40px;overflow:hidden;transition:transform .35s,box-shadow .35s}
+.contract-result-art img{width:100%;height:100%;object-fit:contain}
+.contract-result-name{z-index:1;font-size:12px;font-weight:950;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.contract-countdown{color:#d8aa5e;font-size:9px;font-weight:950;letter-spacing:.15em}
+.contract-arena.running .contract-result-art{animation:contractPulse .55s ease-in-out infinite alternate;box-shadow:0 0 28px #e8a83f66}
+.contract-arena.running:before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent,#e7a63b22,transparent 35%);animation:contractSpin 1.2s linear infinite}
+.contract-arena.success .contract-result-art{transform:scale(1.16);box-shadow:0 0 36px #f4c66b99;border-color:#f4c66b}
+.contract-run{width:100%;margin-top:4px}.contract-message{min-height:20px;margin-top:9px;color:#e6bc76;font-size:12px;font-weight:850}
+.inv-contract{margin-top:7px;width:100%;padding:8px 7px;font-size:10px;border-radius:7px}
+.inv-contract.selected{background:linear-gradient(135deg,#9b6b27,#604016);border-color:#e4b45c;box-shadow:0 0 16px #dca34344}
+@keyframes contractSpin{to{transform:rotate(360deg)}}@keyframes contractPulse{to{transform:scale(1.08);filter:brightness(1.4)}}
+@media(prefers-reduced-motion:reduce){.contract-arena.running .contract-result-art,.contract-arena.running:before{animation:none}}
+@media(max-width:600px){.contract-panel{padding:13px}.contract-head small{max-width:245px}}
 </style>
 </head>
 <body>
@@ -177,7 +196,19 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 <section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Результат выбирается базой данных и сохраняется в аккаунте.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button class="btn ghost" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК: ВКЛ</button><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></div></section>
 
 
-<div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="upgrade-panel" id="upgradePanel">
+<div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="contract-panel" id="contractPanel">
+ <div class="contract-head"><div><strong>📜 КОНТРАКТ ОБМЕНА</strong><small>Выбери 5 предметов. Их стоимость суммируется, а сервер выдаст случайный предмет из подходящего кейса.</small></div><span class="contract-count" id="contractCount">0 / 5</span></div>
+ <div class="contract-meter"><i id="contractMeter"></i></div>
+ <div class="contract-preview" id="contractPreview">Выбери предметы в инвентаре ниже.</div>
+ <div class="contract-arena" id="contractArena">
+  <div class="contract-orbit"></div><div class="contract-result-art" id="contractResultArt">📦</div>
+  <div class="contract-result-name" id="contractResultName">ОЖИДАНИЕ КОНТРАКТА</div>
+  <div class="contract-countdown" id="contractCountdown">5 ПРЕДМЕТОВ → 1</div>
+ </div>
+ <button class="btn contract-run" id="contractRun" type="button" disabled>ОБМЕНЯТЬ 5 ПРЕДМЕТОВ</button>
+ <div class="contract-message" id="contractMessage" aria-live="polite"></div>
+</section>
+<section class="upgrade-panel" id="upgradePanel">
  <div class="upgrade-head"><div><strong>⚡ АПГРЕЙД ПРЕДМЕТА</strong><small id="upgradeSourceLabel">Выбери предмет в инвентаре и улучши его до предмета из более дорогого кейса.</small></div><span class="upgrade-chance" id="upgradeChance">—%</span></div>
  <label class="upgrade-label" for="upgradeTarget">ЦЕЛЕВОЙ ПРЕДМЕТ</label>
  <select id="upgradeTarget" class="upgrade-select"><option value="">Сначала выбери исходный предмет</option></select>
@@ -204,7 +235,7 @@ const SUPABASE_URL = 'https://mzglvuukjrkdqvcmdfee.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_evM5S9dZ8gX4GH8dkbpvUw_SeSJDnLy';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-let cases=[],selected=null,busy=false,user=null,upgradeSource=null;
+let cases=[],selected=null,busy=false,user=null,upgradeSource=null,contractItems=[];
 let skinByName=new Map();
 const SKIN_CATALOG_URL='https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json';
 function normSkinName(s){return String(s||'').toLowerCase().replace(/[™®]/g,'').replace(/^★\s*/,'').replace(/\s*\\(.*?\\)$/,'').replace(/\s+/g,' ').trim()}
@@ -387,6 +418,41 @@ $('claimBonus').onclick=async()=>{
  updateBonusCountdown();
 };
 
+
+function updateContractUI(){
+ $('contractCount').textContent=contractItems.length+' / 5';
+ $('contractMeter').style.width=(contractItems.length/5*100)+'%';
+ $('contractRun').disabled=contractItems.length!==5||busy||!user;
+ $('contractPreview').textContent=contractItems.length===5?'Пять предметов выбраны. Подтверди обмен.': 'Выбрано '+contractItems.length+'. Нужно ещё '+(5-contractItems.length)+'.';
+}
+function toggleContractItem(id){
+ if(busy)return;
+ if(contractItems.includes(id))contractItems=contractItems.filter(x=>x!==id);
+ else if(contractItems.length<5)contractItems=[...contractItems,id];
+ updateContractUI();
+ document.querySelectorAll('[data-contract-id]').forEach(b=>{const on=contractItems.includes(b.dataset.contractId);b.classList.toggle('selected',on);b.textContent=on?'✓ В КОНТРАКТЕ':'В КОНТРАКТ'});
+}
+$('contractRun').onclick=async()=>{
+ if(!user||contractItems.length!==5||busy)return;
+ busy=true;updateContractUI();$('contractRun').textContent='КОНТРАКТ СОЗДАЁТСЯ…';
+ const arena=$('contractArena');arena.classList.remove('success');arena.classList.add('running');
+ $('contractResultName').textContent='СОБИРАЕМ ПРЕДМЕТЫ…';$('contractCountdown').textContent='5 → 1';$('contractMessage').textContent='Контракт отправлен на сервер…';
+ const started=Date.now();
+ const rpc=supabase.rpc('create_tradeup_contract',{p_inventory_ids:contractItems});
+ await new Promise(resolve=>setTimeout(resolve,650));$('contractCountdown').textContent='4…';
+ await new Promise(resolve=>setTimeout(resolve,650));$('contractCountdown').textContent='3…';
+ await new Promise(resolve=>setTimeout(resolve,650));$('contractCountdown').textContent='2…';
+ await new Promise(resolve=>setTimeout(resolve,650));$('contractCountdown').textContent='1…';
+ const {data,error}=await rpc;await new Promise(resolve=>setTimeout(resolve,Math.max(0,2600-(Date.now()-started))));
+ arena.classList.remove('running');
+ if(error){$('contractCountdown').textContent='ОШИБКА';$('contractMessage').textContent='Контракт не выполнен: '+error.message;$('contractResultName').textContent='ПРЕДМЕТЫ СОХРАНЕНЫ';contractItems=[];busy=false;$('contractRun').textContent='ОБМЕНЯТЬ 5 ПРЕДМЕТОВ';await refresh();updateContractUI();return}
+ const result=Array.isArray(data)?data[0]:data;
+ arena.classList.add('success');$('contractResultArt').innerHTML=skinArt(result.item_name,result.item_icon,'contract-skin');
+ $('contractResultName').textContent=result.item_name;$('contractCountdown').textContent='КОНТРАКТ УСПЕШЕН!';
+ $('contractMessage').textContent='Получен предмет из кейса «'+result.case_name+'» · оценка входа '+Number(result.input_value).toLocaleString('ru-RU')+' 🪙';
+ contractItems=[];busy=false;$('contractRun').textContent='ОБМЕНЯТЬ 5 ПРЕДМЕТОВ';await refresh();updateContractUI();
+};
+
 function upgradeValue(caseName){const c=cases.find(x=>x.name===caseName);return c?Math.max(1,Math.floor(Number(c.price)*.35)):0}
 function selectUpgradeSource(id,name,caseName){
  const value=upgradeValue(caseName);if(!value)return;
@@ -468,9 +534,10 @@ async function refresh(){
  if(profile.error){$('balance').textContent='ошибка';$('result').textContent='Профиль не найден. Проверь, что SQL trigger создан: '+profile.error.message}
  else $('balance').textContent=Number(profile.data.balance).toLocaleString('ru-RU');
  if(inv.error){$('inventoryGrid').innerHTML='<div class="muted">Ошибка инвентаря: '+inv.error.message+'</div>'}
- else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>{const sourceCase=cases.find(k=>k.name===x.case_name);const sellValue=sourceCase?Math.max(1,Math.floor(Number(sourceCase.price)*.35)):0;return '<div class="inv rarity-card" style="'+rarityStyle(x.item_name)+'"><div>'+skinArt(x.item_name,x.item_icon)+'</div><strong>'+safeText(x.item_name)+'</strong>'+rarityTag(x.item_name)+'<small>'+safeText(x.case_name)+'</small><span class="inv-value">Продажа: +'+sellValue.toLocaleString('ru-RU')+' 🪙</span><button class="btn ghost inv-sell" type="button" data-sell-id="'+safeText(x.id)+'" '+(sellValue?'':'disabled')+'>ПРОДАТЬ</button><button class="btn ghost inv-upgrade" type="button" data-upgrade-id="'+safeText(x.id)+'" data-upgrade-name="'+safeText(x.item_name)+'" data-upgrade-case="'+safeText(x.case_name)+'">АПГРЕЙД</button></div>'}).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
+ else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>{const sourceCase=cases.find(k=>k.name===x.case_name);const sellValue=sourceCase?Math.max(1,Math.floor(Number(sourceCase.price)*.35)):0;return '<div class="inv rarity-card" style="'+rarityStyle(x.item_name)+'"><div>'+skinArt(x.item_name,x.item_icon)+'</div><strong>'+safeText(x.item_name)+'</strong>'+rarityTag(x.item_name)+'<small>'+safeText(x.case_name)+'</small><span class="inv-value">Продажа: +'+sellValue.toLocaleString('ru-RU')+' 🪙</span><button class="btn ghost inv-sell" type="button" data-sell-id="'+safeText(x.id)+'" '+(sellValue?'':'disabled')+'>ПРОДАТЬ</button><button class="btn ghost inv-upgrade" type="button" data-upgrade-id="'+safeText(x.id)+'" data-upgrade-name="'+safeText(x.item_name)+'" data-upgrade-case="'+safeText(x.case_name)+'">АПГРЕЙД</button><button class="btn ghost inv-contract" type="button" data-contract-id="'+safeText(x.id)+'">В КОНТРАКТ</button></div>'}).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
  document.querySelectorAll('[data-sell-id]').forEach(button=>button.onclick=()=>sellInventoryItem(button.dataset.sellId,button));
  document.querySelectorAll('[data-upgrade-id]').forEach(button=>button.onclick=()=>selectUpgradeSource(button.dataset.upgradeId,button.dataset.upgradeName,button.dataset.upgradeCase));
+ document.querySelectorAll('[data-contract-id]').forEach(button=>{button.classList.toggle('selected',contractItems.includes(button.dataset.contractId));button.textContent=contractItems.includes(button.dataset.contractId)?'✓ В КОНТРАКТЕ':'В КОНТРАКТ';button.onclick=()=>toggleContractItem(button.dataset.contractId)});
  $('invCount').textContent=(inv.data?.length||0)+' предметов';if(history.error){$('historyList').innerHTML='<div class="history-empty">Не удалось загрузить историю: '+safeText(history.error.message)+'</div>'; $('historyCount').textContent='—'}else{const rows=history.data||[];$('historyCount').textContent=rows.length+' ОТКРЫТИЙ';$('historyList').innerHTML=rows.length?rows.map(x=>{const d=new Date(x.created_at);const date=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const caseName=x.cases?.name||'Кейс BERLIN';return '<article class="history-row rarity-card" style="'+rarityStyle(x.item_name)+'"><div class="history-art">'+skinArt(x.item_name,x.item_icon)+'</div><div class="history-info"><strong>'+safeText(x.item_name)+'</strong>'+rarityTag(x.item_name)+'<small>'+safeText(caseName)+'</small></div><div class="history-cost">− 🪙 '+Number(x.price_paid).toLocaleString('ru-RU')+'<time class="history-date">'+date+'</time></div></article>'}).join(''):'<div class="history-empty">Пока нет открытий. Выбери кейс и сделай первый дроп!</div>'}$('openBtn').disabled=!selected||busy;
 }
 $('openBtn').onclick=async()=>{
