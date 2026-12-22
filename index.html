@@ -109,7 +109,7 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 @media(prefers-reduced-motion:reduce){#result.rare-win{animation:none}}
 
 /* BERLIN player profile statistics */
-.profile-stats{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 8px}
+.profile-stats{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 8px}
 .profile-stats.visible{display:grid}
 .profile-stat{padding:14px 16px;border:1px solid #332a2d;border-radius:11px;background:linear-gradient(145deg,#191416,#111113);min-width:0}
 .profile-stat span{display:block;color:#89858a;font-size:9px;font-weight:900;letter-spacing:.1em}
@@ -193,6 +193,11 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .task-claim{margin-top:11px;width:100%;padding:9px 8px;font-size:10px}.task-claim:disabled{opacity:.55}
 .tasks-loading,.tasks-error{grid-column:1/-1;color:#999;font-size:12px;padding:12px}
 @media(max-width:700px){.tasks-grid{grid-template-columns:1fr}.tasks-heading{align-items:flex-start;flex-direction:column}.daily-tasks{padding:15px}}
+
+/* BERLIN XP and player levels */
+.xp-progress{display:none;margin:0 0 17px;padding:13px 15px;border:1px solid #332a2d;border-radius:10px;background:linear-gradient(110deg,#191416,#111113)}
+.xp-progress.visible{display:block}.xp-progress-head{display:flex;justify-content:space-between;gap:12px;color:#a49da0;font-size:10px;font-weight:800}.xp-progress-head b{color:#ff8794}
+.xp-track{height:7px;margin-top:9px;border-radius:9px;background:#303034;overflow:hidden}.xp-track span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#a90019,#ff5266);box-shadow:0 0 12px #ed102b55;transition:width .35s ease}
 </style>
 </head>
 <body>
@@ -204,7 +209,10 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
   <div class="profile-stat"><span>ПОТРАЧЕНО МОНЕТ</span><strong id="profileSpent">—</strong></div>
   <div class="profile-stat"><span>ПРЕДМЕТОВ В ИНВЕНТАРЕ</span><strong id="profileItems">—</strong></div>
   <div class="profile-stat"><span>ЦЕННОСТЬ ИНВЕНТАРЯ</span><strong id="profileValue">—</strong></div>
+  <div class="profile-stat"><span>УРОВЕНЬ ИГРОКА</span><strong id="profileLevel">1</strong></div>
+  <div class="profile-stat"><span>ОПЫТ BERLIN XP</span><strong id="profileXp">0 XP</strong></div>
 </section>
+<div class="xp-progress" id="xpProgress" aria-label="Прогресс до следующего уровня"><div class="xp-progress-head"><span id="xpProgressLabel">Прогресс уровня</span><b id="xpProgressValue">0 / 100 XP</b></div><div class="xp-track"><span id="xpProgressFill" style="width:0%"></span></div></div>
 <section class="daily-bonus" id="dailyBonus"><div class="bonus-copy"><strong>🎁 Ежедневный бонус BERLIN</strong><small>Забирай 100 виртуальных монет каждые 24 часа.</small></div><div class="bonus-action"><span class="bonus-status" id="bonusStatus">Проверяем бонус…</span><button class="btn" id="claimBonus" type="button" disabled>ЗАБРАТЬ 100 🪙</button></div></section>
 <section class="daily-tasks" id="dailyTasks"><div class="tasks-heading"><div><div class="eyebrow">BERLIN DAILY CHALLENGE</div><h2>Ежедневные задания</h2><p>Выполняй задания, забирай монеты. Прогресс обновляется после каждого открытия.</p></div><span class="tasks-reset" id="tasksReset">Обновление каждый день</span></div><div class="tasks-grid" id="tasksGrid"><div class="tasks-loading">Загружаем задания…</div></div></section>
 
@@ -601,8 +609,8 @@ async function refresh(){
   supabase.rpc('berlin_profile_stats')
  ]);
  const stats=Array.isArray(profileStats.data)?profileStats.data[0]:profileStats.data;
- if(profileStats.error){console.error('Profile stats:',profileStats.error);$('profileOpenings').textContent='—';$('profileSpent').textContent='—';$('profileItems').textContent='—';$('profileValue').textContent='—'}
- else{$('profileOpenings').textContent=Number(stats?.total_openings||0).toLocaleString('ru-RU');$('profileSpent').textContent=Number(stats?.total_spent||0).toLocaleString('ru-RU')+' 🪙';$('profileItems').textContent=Number(stats?.inventory_count||0).toLocaleString('ru-RU');$('profileValue').textContent=Number(stats?.inventory_value||0).toLocaleString('ru-RU')+' 🪙'}
+ if(profileStats.error){console.error('Profile stats:',profileStats.error);$('profileOpenings').textContent='—';$('profileSpent').textContent='—';$('profileItems').textContent='—';$('profileValue').textContent='—';$('profileLevel').textContent='—';$('profileXp').textContent='—';$('xpProgress').classList.remove('visible')}
+ else{$('profileOpenings').textContent=Number(stats?.total_openings||0).toLocaleString('ru-RU');$('profileSpent').textContent=Number(stats?.total_spent||0).toLocaleString('ru-RU')+' 🪙';$('profileItems').textContent=Number(stats?.inventory_count||0).toLocaleString('ru-RU');$('profileValue').textContent=Number(stats?.inventory_value||0).toLocaleString('ru-RU')+' 🪙';$('profileLevel').textContent=Number(stats?.level||1).toLocaleString('ru-RU');$('profileXp').textContent=Number(stats?.xp||0).toLocaleString('ru-RU')+' XP';const levelXp=Number(stats?.level_xp||0),nextXp=Math.max(1,Number(stats?.next_level_xp||100));$('xpProgress').classList.add('visible');$('xpProgressLabel').textContent='До уровня '+(Number(stats?.level||1)+1);$('xpProgressValue').textContent=levelXp.toLocaleString('ru-RU')+' / '+nextXp.toLocaleString('ru-RU')+' XP';$('xpProgressFill').style.width=Math.min(100,levelXp/nextXp*100)+'%'}
  if(profile.error){$('balance').textContent='ошибка';$('result').textContent='Профиль не найден. Проверь, что SQL trigger создан: '+profile.error.message}
  else $('balance').textContent=Number(profile.data.balance).toLocaleString('ru-RU');
  if(inv.error){$('inventoryGrid').innerHTML='<div class="muted">Ошибка инвентаря: '+inv.error.message+'</div>'}
