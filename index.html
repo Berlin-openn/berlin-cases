@@ -198,6 +198,17 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .xp-progress{display:none;margin:0 0 17px;padding:13px 15px;border:1px solid #332a2d;border-radius:10px;background:linear-gradient(110deg,#191416,#111113)}
 .xp-progress.visible{display:block}.xp-progress-head{display:flex;justify-content:space-between;gap:12px;color:#a49da0;font-size:10px;font-weight:800}.xp-progress-head b{color:#ff8794}
 .xp-track{height:7px;margin-top:9px;border-radius:9px;background:#303034;overflow:hidden}.xp-track span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#a90019,#ff5266);box-shadow:0 0 12px #ed102b55;transition:width .35s ease}
+
+/* BERLIN milestone rewards */
+.level-rewards{display:none;margin:0 0 20px;padding:18px;border:1px solid #3d3034;border-radius:13px;background:linear-gradient(125deg,#191316,#111113)}
+.level-rewards.visible{display:block}.level-rewards-head h2{margin:4px 0;font-size:20px}.level-rewards-head p{margin:0;color:#969096;font-size:11px}
+.level-rewards-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}
+.level-reward{padding:12px;border:1px solid #373136;border-radius:10px;background:linear-gradient(145deg,#202023,#121214);min-width:0}
+.level-reward strong{display:block;font-size:12px}.level-reward small{display:block;color:#a09a9e;font-size:10px;margin-top:4px}
+.level-reward .reward-coins{margin-top:9px;color:#ff8794;font-size:13px;font-weight:950}
+.level-reward .task-claim{margin-top:10px}
+@media(max-width:850px){.level-rewards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.level-rewards{padding:14px}.level-rewards-grid{gap:7px}.level-reward{padding:10px}}
 </style>
 </head>
 <body>
@@ -213,6 +224,7 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
   <div class="profile-stat"><span>ОПЫТ BERLIN XP</span><strong id="profileXp">0 XP</strong></div>
 </section>
 <div class="xp-progress" id="xpProgress" aria-label="Прогресс до следующего уровня"><div class="xp-progress-head"><span id="xpProgressLabel">Прогресс уровня</span><b id="xpProgressValue">0 / 100 XP</b></div><div class="xp-track"><span id="xpProgressFill" style="width:0%"></span></div></div>
+<section class="level-rewards" id="levelRewards"><div class="level-rewards-head"><div><div class="eyebrow">BERLIN LEVEL REWARDS</div><h2>Награды за уровни</h2><p>Достигай новых уровней и забирай монеты.</p></div></div><div class="level-rewards-grid" id="levelRewardsGrid"><div class="tasks-loading">Загружаем награды…</div></div></section>
 <section class="daily-bonus" id="dailyBonus"><div class="bonus-copy"><strong>🎁 Ежедневный бонус BERLIN</strong><small>Забирай 100 виртуальных монет каждые 24 часа.</small></div><div class="bonus-action"><span class="bonus-status" id="bonusStatus">Проверяем бонус…</span><button class="btn" id="claimBonus" type="button" disabled>ЗАБРАТЬ 100 🪙</button></div></section>
 <section class="daily-tasks" id="dailyTasks"><div class="tasks-heading"><div><div class="eyebrow">BERLIN DAILY CHALLENGE</div><h2>Ежедневные задания</h2><p>Выполняй задания, забирай монеты. Прогресс обновляется после каждого открытия.</p></div><span class="tasks-reset" id="tasksReset">Обновление каждый день</span></div><div class="tasks-grid" id="tasksGrid"><div class="tasks-loading">Загружаем задания…</div></div></section>
 
@@ -450,6 +462,22 @@ $('claimBonus').onclick=async()=>{
 
 
 
+async function loadLevelRewards(){
+ const panel=$('levelRewards');if(!user){panel.classList.remove('visible');return}
+ panel.classList.add('visible');$('levelRewardsGrid').innerHTML='<div class="tasks-loading">Загружаем награды…</div>';
+ const {data,error}=await supabase.rpc('berlin_level_rewards_status');
+ if(error){$('levelRewardsGrid').innerHTML='<div class="tasks-error">Не удалось загрузить награды: '+safeText(error.message)+'</div>';return}
+ $('levelRewardsGrid').innerHTML=(data?.rewards||[]).map(item=>{const claimed=!!item.claimed,unlocked=!!item.unlocked;return '<article class="level-reward"><strong>Уровень '+Number(item.level)+'</strong><small>'+safeText(item.title)+'</small><div class="reward-coins">+'+Number(item.reward).toLocaleString('ru-RU')+' 🪙</div><button class="btn '+(claimed?'ghost':'')+' task-claim" type="button" data-level-reward="'+Number(item.level)+'" '+(!unlocked||claimed?'disabled':'')+'>'+(claimed?'ПОЛУЧЕНО':unlocked?'ЗАБРАТЬ':'ЗАКРЫТО')+'</button></article>'}).join('');
+ document.querySelectorAll('[data-level-reward]').forEach(button=>button.onclick=()=>claimLevelReward(Number(button.dataset.levelReward),button));
+}
+async function claimLevelReward(level,button){
+ if(!user||button.disabled)return;button.disabled=true;button.textContent='НАЧИСЛЯЕМ…';
+ const {data,error}=await supabase.rpc('claim_berlin_level_reward',{p_level:level});
+ if(error){button.disabled=false;button.textContent='ПОВТОРИТЬ';$('result').textContent='Не удалось получить награду: '+error.message;return}
+ $('balance').textContent=Number(data.balance).toLocaleString('ru-RU');
+ $('result').textContent='НАГРАДА ЗА УРОВЕНЬ '+level+': +'+Number(data.reward).toLocaleString('ru-RU')+' 🪙';
+ await loadLevelRewards();
+}
 async function loadDailyTasks(){
  const panel=$('dailyTasks');if(!user){panel.classList.remove('visible');return}
  panel.classList.add('visible');$('tasksGrid').innerHTML='<div class="tasks-loading">Загружаем задания…</div>';
@@ -602,6 +630,7 @@ async function refresh(){
  if(!user){$('dailyBonus').classList.remove('visible');if(bonusClock)clearInterval(bonusClock);bonusNextAt=null;$('balance').textContent='—';$('invCount').textContent='0 предметов';$('inventoryGrid').innerHTML='<div class="muted">Войди, чтобы увидеть инвентарь.</div>';$('openBtn').disabled=true;$('result').textContent='Войди или создай аккаунт, чтобы открыть кейсы.';return}
  await loadBonusStatus();
  await loadDailyTasks();
+ await loadLevelRewards();
  const [profile,inv,history,profileStats]=await Promise.all([
   supabase.from('profiles').select('balance').eq('id',user.id).single(),
   supabase.from('inventory').select('id,item_name,item_icon,case_name,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(40),
