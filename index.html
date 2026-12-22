@@ -51,7 +51,10 @@ async function auth(mode){
  if(mode==='signup'&&!result.data.session){setStatus('Аккаунт создан. Подтверди email по письму, затем войди.');return}
  closeAuth();await refresh();
 }
-$('loginSubmit').onclick=()=>auth('login');$('signupSubmit').onclick=()=>auth('signup');
+$('loginSubmit').onclick=()=>auth('login');$('steamLogin').onclick=()=>{
+  window.location.href =
+    'https://mzglvuukjrkdqvcmdfee.supabase.co/functions/v1/steam-auth?action=start';
+};;
 function makeRoulette(pool,winner=null){
  if(!pool?.length){$('roulette').innerHTML='';return}
  const arr=Array.from({length:27},()=>pool[Math.floor(Math.random()*pool.length)]);
