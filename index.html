@@ -182,7 +182,28 @@ $('openBtn').onclick=async()=>{
  $('roulette').style.transform=`translateX(${center-itemCenter}px)`;
  setTimeout(async()=>{$('opening').classList.remove('is-spinning');$('result').textContent='ВЫПАЛО: '+outcome.item_name+' '+outcome.item_icon;$('result').classList.add('win');busy=false;await refresh()},4300);
 };
+async function finishSteamLogin(){
+ const url=new URL(window.location.href);
+ const tokenHash=url.searchParams.get('steam_token_hash');
+ const steamError=url.searchParams.get('steam_error');
+ if(steamError){
+  url.searchParams.delete('steam_error');url.searchParams.delete('steam_status');
+  history.replaceState({},'',url.pathname+url.search+url.hash);
+  $('result').textContent='Ошибка входа через Steam: '+steamError;
+  return;
+ }
+ if(!tokenHash)return;
+ url.searchParams.delete('steam_token_hash');url.searchParams.delete('steam_auth_type');
+ history.replaceState({},'',url.pathname+url.search+url.hash);
+ const {data,error}=await supabase.auth.verifyOtp({token_hash:tokenHash,type:'magiclink'});
+ if(error){
+  console.error('Steam session verification failed:',error);
+  $('result').textContent='Steam подтвердил вход, но сессия сайта не создана. Попробуй войти ещё раз.';
+  return;
+ }
+ if(data?.session){user=data.user;await refresh();$('result').textContent='Вход через Steam выполнен успешно!';}
+}
 supabase.auth.onAuthStateChange(()=>setTimeout(refresh,0));
-await loadSkinCatalog();await loadCases();await refresh();
+await finishSteamLogin();await loadSkinCatalog();await loadCases();await refresh();
 </script>
 </body></html>
