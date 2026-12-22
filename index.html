@@ -4,42 +4,97 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BERLIN CASES — CS2 Case Opening</title>
 <style>
-:root{--bg:#090b12;--panel:#111522;--panel2:#171d2d;--line:#252d42;--text:#f4f6fb;--muted:#8791a8;--accent:#8b5cf6;--cyan:#25d5e8;--gold:#f4c15d}
+:root{--bg:#090b12;--panel:#111522;--line:#252d42;--text:#f4f6fb;--muted:#8791a8;--accent:#8b5cf6}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#252044 0,#090b12 48%);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
 header{height:76px;border-bottom:1px solid #ffffff12;background:#090b12dd;display:flex;align-items:center;justify-content:space-between;padding:0 max(calc((100vw - 1180px)/2),22px);position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
 .logo{font-weight:950;letter-spacing:1.6px;font-size:20px}.logo b{color:var(--accent)}nav{display:flex;gap:26px;color:#aab2c5}nav a{color:inherit;text-decoration:none}.right{display:flex;align-items:center;gap:12px}.balance{background:#171d2d;border:1px solid #303950;padding:9px 14px;border-radius:12px;font-weight:800}.btn{border:0;border-radius:11px;padding:11px 17px;font-weight:800;color:white;background:linear-gradient(110deg,#7046df,#a855f7);cursor:pointer;box-shadow:0 7px 25px #8b5cf633}.btn:disabled{opacity:.5;cursor:not-allowed}.ghost{background:#171d2d;border:1px solid #303950;box-shadow:none}
-main{max-width:1180px;margin:auto;padding:35px 22px 70px}.hero{display:flex;justify-content:space-between;align-items:center;gap:25px;padding:30px 34px;border:1px solid #ffffff12;border-radius:22px;background:linear-gradient(110deg,#17152c,#111827 65%,#10202a);overflow:hidden;position:relative}.eyebrow{color:#b79aff;font-size:11px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(28px,5vw,47px);line-height:1.05;margin:10px 0}.hero p{color:#a7b0c3;max-width:500px;margin:0}.hero-art{font-size:100px;filter:drop-shadow(0 10px 30px #9b71ff77);transform:rotate(-12deg);padding:10px 35px}
-.section-head{display:flex;justify-content:space-between;align-items:end;margin:34px 0 16px}.section-head h2{margin:0;font-size:23px}.section-head span{color:var(--muted);font-size:13px}.cases{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.case{border:1px solid var(--line);border-radius:17px;background:linear-gradient(160deg,#171d2c,#101522);padding:17px;text-align:center;transition:.2s;cursor:pointer}.case:hover{transform:translateY(-4px);border-color:#7656d9;box-shadow:0 12px 35px #0006}.case .emoji{height:118px;display:grid;place-items:center;font-size:70px;text-shadow:0 8px 30px #9b72ff55}.case h3{margin:5px 0 0;font-size:16px}.case small{color:var(--muted)}.price{margin:13px 0 10px;font-weight:900;color:#d9c8ff}.case .btn{width:100%}
+main{max-width:1180px;margin:auto;padding:35px 22px 70px}.hero{display:flex;justify-content:space-between;align-items:center;gap:25px;padding:30px 34px;border:1px solid #ffffff12;border-radius:22px;background:linear-gradient(110deg,#17152c,#111827 65%,#10202a);overflow:hidden}.eyebrow{color:#b79aff;font-size:11px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(28px,5vw,47px);line-height:1.05;margin:10px 0}.hero p{color:#a7b0c3;max-width:500px;margin:0}.hero-art{font-size:100px;filter:drop-shadow(0 10px 30px #9b71ff77);transform:rotate(-12deg);padding:10px 35px}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:34px 0 16px}.section-head h2{margin:0;font-size:23px}.section-head span{color:var(--muted);font-size:13px}.cases{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.case{border:1px solid var(--line);border-radius:17px;background:linear-gradient(160deg,#171d2c,#101522);padding:17px;text-align:center;transition:.2s}.case:hover{transform:translateY(-4px);border-color:#7656d9;box-shadow:0 12px 35px #0006}.case .emoji{height:118px;display:grid;place-items:center;font-size:70px;text-shadow:0 8px 30px #9b72ff55}.case h3{margin:5px 0 0;font-size:16px}.case small{color:var(--muted)}.price{margin:13px 0 10px;font-weight:900;color:#d9c8ff}.case .btn{width:100%}
 .opening{margin-top:30px;padding:22px;border:1px solid var(--line);border-radius:20px;background:#0e1320}.opening h2{margin:0 0 5px}.opening p{margin:0;color:var(--muted);font-size:13px}.roulette-wrap{position:relative;margin:20px 0 15px;overflow:hidden;border:1px solid #303950;border-radius:14px;background:linear-gradient(90deg,#161b2b,#101522);padding:12px 0}.pointer{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 13px #fff}.pointer:before,.pointer:after{content:"";position:absolute;left:-6px;border:7px solid transparent}.pointer:before{top:0;border-top-color:white}.pointer:after{bottom:0;border-bottom-color:white}.roulette{display:flex;gap:10px;transition:transform 4.2s cubic-bezier(.08,.72,.08,1);padding:5px}.item{flex:0 0 112px;height:110px;border:1px solid #343d55;border-radius:10px;background:#1a2131;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.item strong{font-size:12px}.item small{font-size:10px;color:#a8b2c7}.item .skin{font-size:39px}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.result{min-height:28px;color:#d9c8ff;font-weight:800}.inventory{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.inv{border:1px solid var(--line);border-radius:12px;padding:12px;background:#111725;text-align:center}.inv div{font-size:30px}.inv strong{font-size:12px;display:block}.inv small{color:var(--muted)}.note{margin-top:25px;color:#6f7a91;font-size:11px;border-top:1px solid #ffffff12;padding-top:16px}
-.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:10;padding:20px}.modal.show{display:grid}.dialog{width:min(420px,100%);background:#141a29;border:1px solid #39425a;border-radius:18px;padding:24px}.dialog h2{margin-top:0}.dialog input{width:100%;padding:12px;border-radius:9px;border:1px solid #3a4560;background:#0b1020;color:white;margin:8px 0 14px}.dialog .btn{width:100%}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:10;padding:20px}.modal.show{display:grid}.dialog{width:min(420px,100%);background:#141a29;border:1px solid #39425a;border-radius:18px;padding:24px}.dialog h2{margin-top:0}.dialog input{width:100%;padding:12px;border-radius:9px;border:1px solid #3a4560;background:#0b1020;color:white;margin:8px 0 14px}.dialog .btn{width:100%}.muted{color:var(--muted);font-size:13px}.status{font-size:12px;color:#a9f3c5;min-height:20px}.status.error{color:#ff9b9b}
 @media(max-width:800px){nav{display:none}.cases{grid-template-columns:repeat(2,1fr)}.hero-art{font-size:70px;padding:0}.inventory{grid-template-columns:repeat(2,1fr)}}@media(max-width:440px){header{padding:0 14px}.logo{font-size:16px}.balance{font-size:12px;padding:8px}.hero{padding:22px}.hero-art{display:none}.cases{gap:9px}.case{padding:12px}.case .emoji{height:90px;font-size:55px}}
-</style></head>
+</style>
+</head>
 <body>
-<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#opening">Открытие</a><a href="#inventory">Инвентарь</a></nav><div class="right"><div class="balance">🪙 <span id="balance">2500</span></div><button class="btn ghost" id="loginBtn">Войти</button></div></header>
+<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#opening">Открытие</a><a href="#inventory">Инвентарь</a></nav><div class="right"><div class="balance">🪙 <span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
 <main>
-<section class="hero"><div><div class="eyebrow">НОВЫЙ УРОВЕНЬ ОТКРЫТИЙ</div><h1>ТВОЙ ДРОП.<br><span style="color:#b89aff">ТВОИ ПРАВИЛА.</span></h1><p>Открывай кейсы, собирай коллекцию и лови редкие предметы CS2. Начни с демо-баланса.</p></div><div class="hero-art">🎁</div></section>
-<div class="section-head" id="cases"><div><h2>Выбери кейс</h2><span>Четыре коллекции · виртуальные монеты</span></div><span>BERLIN DROP / 001</span></div>
+<section class="hero"><div><div class="eyebrow">НОВЫЙ УРОВЕНЬ ОТКРЫТИЙ</div><h1>ТВОЙ ДРОП.<br><span style="color:#b89aff">ТВОИ ПРАВИЛА.</span></h1><p>Открывай кейсы, собирай коллекцию и лови редкие предметы CS2.</p></div><div class="hero-art">🎁</div></section>
+<div class="section-head" id="cases"><div><h2>Выбери кейс</h2><span>Четыре коллекции · виртуальные монеты</span></div><span>BERLIN DROP / 002</span></div>
 <section class="cases" id="caseGrid"></section>
-<section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Прокрутка остановится на выпавшем предмете.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Выбери кейс выше, чтобы начать.</div><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></section>
-<div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Выпавшие предметы сохраняются в этой сессии</span></div><span id="invCount">0 предметов</span></div><section class="inventory" id="inventoryGrid"><div style="color:#7f8aa2">Пока пусто. Открой первый кейс.</div></section>
-<div class="note">ДЕМО-ПРОЕКТ BERLIN CASES. Используются виртуальные монеты и условные предметы; реальные деньги, платежи, вывод скинов и Steam-авторизация не подключены. Вероятности в демо заданы для демонстрации интерфейса.</div>
+<section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Результат выбирается базой данных и сохраняется в аккаунте.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></section>
+<div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="inventory" id="inventoryGrid"><div class="muted">Войди, чтобы увидеть инвентарь.</div></section>
+<div class="note">BERLIN CASES — демонстрационный проект с виртуальными монетами. Нет пополнений, вывода средств или передачи реальных предметов. Не вводи пароль Steam на этом сайте. Steam OpenID можно добавить отдельно через безопасный серверный callback.</div>
 </main>
-<div class="modal" id="modal"><div class="dialog"><h2>Вход в BERLIN CASES</h2><p style="color:#9aa5ba">Демо-профиль хранится только в этом браузере.</p><label>Никнейм</label><input id="nickname" placeholder="Например, BERLIN"><button class="btn" id="saveLogin">Продолжить</button></div></div>
-<script>
-const cases=[
-{name:"Берлин Старт",price:150,icon:"📦",desc:"Быстрый старт",pool:[["Glock-18 | Candy", "🔫",80],["MP9 | Urban", "🎯",12],["AWP | Fever", "⚡",6],["AK-47 | Neon", "🔥",2]]},
-{name:"Ночной город",price:350,icon:"🌃",desc:"Неоновые находки",pool:[["P250 | Night", "🔫",65],["M4A1-S | Dark", "🌙",23],["USP-S | Purple", "💜",10],["★ Karambit", "🔪",2]]},
-{name:"Фиолетовый шторм",price:700,icon:"🟣",desc:"Для смелых",pool:[["MAC-10 | Pulse", "💜",55],["AK-47 | Violet", "⚡",28],["AWP | Oni", "🐉",14],["★ Gloves", "🧤",3]]},
-{name:"Золотой дроп",price:1200,icon:"👑",desc:"Премиальная серия",pool:[["FAMAS | Gold", "🌟",48],["M4A4 | Emperor", "👑",30],["AWP | Gold", "✨",17],["★ нож", "🔪",5]]}
-];
-let selected=0,balance=Number(localStorage.getItem("bc_balance")||2500),inventory=JSON.parse(localStorage.getItem("bc_inv")||"[]"),busy=false;
+<div class="modal" id="modal"><div class="dialog"><h2>Аккаунт BERLIN CASES</h2><p class="muted">Регистрация или вход по электронной почте. Пароль обрабатывает Supabase Auth.</p><label>Email</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email"><label>Пароль</label><input id="password" type="password" placeholder="Минимум 8 символов" autocomplete="current-password"><div class="status" id="authStatus"></div><button class="btn" id="loginSubmit">Войти</button><button class="btn ghost" id="signupSubmit" style="width:100%;margin-top:9px">Создать аккаунт</button><button class="btn ghost" id="closeModal" style="width:100%;margin-top:9px">Закрыть</button></div></div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL = 'https://mzglvuukjrkdqvcmdfee.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_evM5S9dZ8gX4GH8dkbpvUw_SeSJDnLy';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-function sync(){ $("balance").textContent=balance.toLocaleString("ru-RU");localStorage.setItem("bc_balance",balance);$("invCount").textContent=inventory.length+" предметов";$("inventoryGrid").innerHTML=inventory.length?inventory.slice().reverse().map(x=>`<div class="inv"><div>${x.icon}</div><strong>${x.name}</strong><small>${x.case}</small></div>`).join(""):'<div style="color:#7f8aa2">Пока пусто. Открой первый кейс.</div>';localStorage.setItem("bc_inv",JSON.stringify(inventory))}
-function renderCases(){$("caseGrid").innerHTML=cases.map((c,i)=>`<article class="case" onclick="selectCase(${i})"><div class="emoji">${c.icon}</div><h3>${c.name}</h3><small>${c.desc}</small><div class="price">🪙 ${c.price}</div><button class="btn">Выбрать кейс</button></article>`).join("")}
-function selectCase(i){selected=i;$("openingTitle").textContent=cases[i].name;$("result").textContent="Кейс выбран. Готов к открытию.";$("openBtn").disabled=busy;$("openBtn").textContent="ОТКРЫТЬ ЗА 🪙 "+cases[i].price;makeRoulette(null)}
-function makeRoulette(winner){let pool=cases[selected].pool,arr=[];for(let i=0;i<27;i++){let p=pool[Math.floor(Math.random()*pool.length)];arr.push(p)}if(winner)arr[22]=winner;$("roulette").innerHTML=arr.map(p=>`<div class="item"><div class="skin">${p[1]}</div><strong>${p[0]}</strong><small>CS2 ITEM</small></div>`).join("");$("roulette").style.transition="none";$("roulette").style.transform="translateX(0px)";requestAnimationFrame(()=>requestAnimationFrame(()=>{$("roulette").style.transition="transform 4.2s cubic-bezier(.08,.72,.08,1)"}))}
-function roll(){let p=cases[selected].pool,r=Math.random()*100,s=0;for(let x of p){s+=x[2];if(r<=s)return x}return p[p.length-1]}
-$("openBtn").onclick=()=>{if(busy)return;let c=cases[selected];if(balance<c.price){$("result").textContent="Недостаточно монет. Нажми «Войти» для демо-профиля или сбрось баланс в профиле.";return}busy=true;balance-=c.price;sync();$("openBtn").disabled=true;$("result").textContent="Прокрутка...";let win=roll();makeRoulette(win);setTimeout(()=>{let item={name:win[0],icon:win[1],case:c.name};inventory.push(item);sync();$("result").textContent="Выпало: "+win[0]+" "+win[1];busy=false;$("openBtn").disabled=false},4300);};
-$("loginBtn").onclick=()=>$("modal").classList.add("show");$("saveLogin").onclick=()=>{let n=$("nickname").value.trim()||"BERLIN";localStorage.setItem("bc_nick",n);$("loginBtn").textContent=n;$("modal").classList.remove("show")};$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("show")};
-renderCases();sync();selectCase(0);let nick=localStorage.getItem("bc_nick");if(nick)$("loginBtn").textContent=nick;
-</script></body></html>
+let cases=[],selected=null,busy=false,user=null;
+function setStatus(message,error=false){$('authStatus').textContent=message;$('authStatus').classList.toggle('error',error)}
+function showAuth(){$('modal').classList.add('show')}
+function closeAuth(){$('modal').classList.remove('show');setStatus('')}
+$('authBtn').onclick=()=>user?signOut():showAuth();
+$('closeModal').onclick=closeAuth;
+$('modal').onclick=e=>{if(e.target===$('modal'))closeAuth()};
+async function signOut(){const {error}=await supabase.auth.signOut();if(error){$('result').textContent=error.message;return}await refresh()}
+async function auth(mode){
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||password.length<8){setStatus('Укажи email и пароль минимум из 8 символов.',true);return}
+ setStatus('Подключаем аккаунт…');
+ const result=mode==='signup'?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});
+ if(result.error){setStatus(result.error.message,true);return}
+ if(mode==='signup'&&!result.data.session){setStatus('Аккаунт создан. Подтверди email по письму, затем войди.');return}
+ closeAuth();await refresh();
+}
+$('loginSubmit').onclick=()=>auth('login');$('signupSubmit').onclick=()=>auth('signup');
+function makeRoulette(pool,winner=null){
+ if(!pool?.length){$('roulette').innerHTML='';return}
+ const arr=Array.from({length:27},()=>pool[Math.floor(Math.random()*pool.length)]);
+ if(winner)arr[22]={name:winner.item_name,icon:winner.item_icon};
+ $('roulette').innerHTML=arr.map(p=>`<div class="item"><div class="skin">${p.icon||'🎯'}</div><strong>${p.name}</strong><small>CS2 ITEM</small></div>`).join('');
+ $('roulette').style.transition='none';$('roulette').style.transform='translateX(0px)';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>$('roulette').style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)'));
+}
+async function loadCases(){
+ const {data,error}=await supabase.from('cases').select('id,name,price,icon,description,sort_order,case_items(name,icon,weight)').eq('active',true).order('sort_order');
+ if(error){$('caseGrid').innerHTML='<p class="muted">Ошибка загрузки кейсов: '+error.message+'</p>';$('result').textContent='Проверь SQL-схему и политики доступа.';return}
+ cases=data||[];
+ $('caseGrid').innerHTML=cases.map(c=>`<article class="case" data-id="${c.id}"><div class="emoji">${c.icon}</div><h3>${c.name}</h3><small>${c.description||'Коллекция BERLIN'}</small><div class="price">🪙 ${Number(c.price).toLocaleString('ru-RU')}</div><button class="btn choose">Выбрать кейс</button></article>`).join('');
+ document.querySelectorAll('.case').forEach(el=>el.querySelector('button').onclick=()=>selectCase(el.dataset.id));
+ if(cases.length)selectCase(cases[0].id);else $('result').textContent='В базе пока нет активных кейсов.';
+}
+function selectCase(id){selected=cases.find(c=>c.id===id)||null;if(!selected)return;$('openingTitle').textContent=selected.name;$('result').textContent='Кейс выбран.';makeRoulette(selected.case_items);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА 🪙 '+selected.price}
+async function refresh(){
+ const {data:{session}}=await supabase.auth.getSession();user=session?.user||null;
+ $('authBtn').textContent=user?'Выйти':'Войти';
+ if(!user){$('balance').textContent='—';$('invCount').textContent='0 предметов';$('inventoryGrid').innerHTML='<div class="muted">Войди, чтобы увидеть инвентарь.</div>';$('openBtn').disabled=true;$('result').textContent='Войди или создай аккаунт, чтобы открыть кейсы.';return}
+ const [profile,inv]=await Promise.all([
+  supabase.from('profiles').select('balance').eq('id',user.id).single(),
+  supabase.from('inventory').select('id,item_name,item_icon,case_name,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(40)
+ ]);
+ if(profile.error){$('balance').textContent='ошибка';$('result').textContent='Профиль не найден. Проверь, что SQL trigger создан: '+profile.error.message}
+ else $('balance').textContent=Number(profile.data.balance).toLocaleString('ru-RU');
+ if(inv.error){$('inventoryGrid').innerHTML='<div class="muted">Ошибка инвентаря: '+inv.error.message+'</div>'}
+ else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>`<div class="inv"><div>${x.item_icon}</div><strong>${x.item_name}</strong><small>${x.case_name}</small></div>`).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
+ $('invCount').textContent=(inv.data?.length||0)+' предметов';$('openBtn').disabled=!selected||busy;
+}
+$('openBtn').onclick=async()=>{
+ if(!user){showAuth();return}if(!selected||busy)return;
+ busy=true;$('openBtn').disabled=true;$('result').textContent='Сервер выбирает предмет…';
+ const pool=selected.case_items;makeRoulette(pool);
+ const {data,error}=await supabase.rpc('open_case',{p_case_id:selected.id});
+ if(error){$('result').textContent='Не удалось открыть: '+error.message;busy=false;await refresh();return}
+ const outcome=Array.isArray(data)?data[0]:data;
+ if(!outcome){$('result').textContent='Сервер не вернул результат открытия.';busy=false;await refresh();return}
+ makeRoulette(pool,outcome);
+ const center=$('roulette').parentElement.clientWidth/2,itemCenter=22*122+56;
+ $('roulette').style.transform=`translateX(${center-itemCenter}px)`;
+ setTimeout(async()=>{$('result').textContent='Выпало: '+outcome.item_name+' '+outcome.item_icon;busy=false;await refresh()},4300);
+};
+supabase.auth.onAuthStateChange(()=>setTimeout(refresh,0));
+await loadCases();await refresh();
+</script>
+</body></html>
