@@ -262,7 +262,10 @@ $('openBtn').onclick=async()=>{
  if(!outcome){$('result').textContent='Сервер не вернул результат открытия.';$('opening').classList.remove('is-spinning');busy=false;await refresh();return}
  makeRoulette(pool,outcome);
  const center=$('roulette').parentElement.clientWidth/2,itemCenter=22*122+56;
- $('roulette').style.transform=`translateX(${center-itemCenter}px)`;
+ // Wait until the reset position and transition style are committed before moving.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
+  $('roulette').style.transform=`translateX(${center-itemCenter}px)`;
+ },50)));
  setTimeout(async()=>{$('opening').classList.remove('is-spinning');const winRarity=skinRarity(outcome.item_name);$('result').textContent='ВЫПАЛО: '+outcome.item_name+' · '+winRarity.label;$('result').style.setProperty('--win-rarity',winRarity.color);$('result').classList.add('win');if(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary')){$('result').classList.add('rare-win');$('roulette').parentElement.classList.add('rare-drop');$('roulette').parentElement.style.setProperty('--win-rarity',winRarity.color)}busy=false;await refresh()},4300);
 };
 async function finishSteamLogin(){
