@@ -180,7 +180,20 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .market-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.market-card{min-width:0;padding:13px;border:1px solid #383034;border-radius:11px;background:linear-gradient(145deg,#191719,#101012);text-align:center;box-shadow:inset 0 -3px 0 var(--rarity,#777)}
 .market-card-art{height:78px;display:grid;place-items:center;font-size:38px}.market-card-art .cs2-art{max-height:75px}.market-card strong{display:block;font-size:12px;overflow-wrap:anywhere}.market-card small{display:block;color:#99999f;font-size:10px;margin-top:3px}
 .market-price{display:block;margin:10px 0;color:#ff6574;font-size:15px;font-weight:950}.market-card .btn{width:100%;padding:9px 7px;font-size:10px}.market-empty{grid-column:1/-1;padding:22px;border:1px dashed #3b3336;border-radius:10px;color:#888;text-align:center;font-size:13px}
-.inv-market{margin-top:7px;width:100%;padding:8px 7px;font-size:10px;border-radius:7px}@media(max-width:850px){.market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.market-card{padding:10px}.market-card-art{height:65px}}</style>
+.inv-market{margin-top:7px;width:100%;padding:8px 7px;font-size:10px;border-radius:7px}@media(max-width:850px){.market-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.market-card{padding:10px}.market-card-art{height:65px}}
+/* BERLIN daily missions */
+.daily-tasks{display:none;margin:12px 0 24px;padding:20px;border:1px solid #3d3034;border-radius:14px;background:linear-gradient(125deg,#191316,#111113 72%);box-shadow:0 12px 30px #0004}
+.daily-tasks.visible{display:block}.tasks-heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:15px}
+.tasks-heading h2{margin:4px 0;font-size:21px}.tasks-heading p{margin:0;color:#969096;font-size:11px}.tasks-reset{color:#ff8794;font-size:10px;font-weight:850;white-space:nowrap}
+.tasks-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.daily-task{padding:14px;border:1px solid #343034;border-radius:10px;background:linear-gradient(145deg,#202023,#121214);min-width:0}
+.daily-task strong{display:block;font-size:13px}.daily-task small{display:block;margin-top:3px;color:#a09a9e;font-size:10px}
+.task-progress{height:5px;margin:12px 0 7px;background:#303034;border-radius:8px;overflow:hidden}.task-progress span{display:block;height:100%;background:linear-gradient(90deg,#a90019,#ff5266);border-radius:8px;transition:width .25s}
+.task-foot{display:flex;justify-content:space-between;align-items:center;gap:7px;color:#ff8794;font-size:10px;font-weight:850}
+.task-claim{margin-top:11px;width:100%;padding:9px 8px;font-size:10px}.task-claim:disabled{opacity:.55}
+.tasks-loading,.tasks-error{grid-column:1/-1;color:#999;font-size:12px;padding:12px}
+@media(max-width:700px){.tasks-grid{grid-template-columns:1fr}.tasks-heading{align-items:flex-start;flex-direction:column}.daily-tasks{padding:15px}}
+</style>
 </head>
 <body>
 <header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#opening">Открытие</a><a href="#inventory">Инвентарь</a><a href="#market">Магазин</a><a href="#history">История</a></nav><div class="right"><div class="balance">🪙 <span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
@@ -193,6 +206,7 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
   <div class="profile-stat"><span>ЦЕННОСТЬ ИНВЕНТАРЯ</span><strong id="profileValue">—</strong></div>
 </section>
 <section class="daily-bonus" id="dailyBonus"><div class="bonus-copy"><strong>🎁 Ежедневный бонус BERLIN</strong><small>Забирай 100 виртуальных монет каждые 24 часа.</small></div><div class="bonus-action"><span class="bonus-status" id="bonusStatus">Проверяем бонус…</span><button class="btn" id="claimBonus" type="button" disabled>ЗАБРАТЬ 100 🪙</button></div></section>
+<section class="daily-tasks" id="dailyTasks"><div class="tasks-heading"><div><div class="eyebrow">BERLIN DAILY CHALLENGE</div><h2>Ежедневные задания</h2><p>Выполняй задания, забирай монеты. Прогресс обновляется после каждого открытия.</p></div><span class="tasks-reset" id="tasksReset">Обновление каждый день</span></div><div class="tasks-grid" id="tasksGrid"><div class="tasks-loading">Загружаем задания…</div></div></section>
 
 <section class="hero"><div><div class="eyebrow">НОВЫЙ УРОВЕНЬ ОТКРЫТИЙ</div><h1>ТВОЙ ДРОП.<br><span>ТВОЙ МОМЕНТ.</span></h1><p>Открывай кейсы, собирай коллекцию и лови редкие предметы CS2.</p><div class="hero-actions"><a class="btn" href="#cases" style="text-decoration:none">ВЫБРАТЬ КЕЙС</a><a class="btn ghost" href="#opening" style="text-decoration:none">КАК ЭТО РАБОТАЕТ</a></div></div><div class="hero-art">🎁</div></section>
 <div class="section-head" id="cases"><div><h2>Выбери кейс</h2><span>Четыре коллекции · виртуальные монеты</span></div><span>BERLIN DROP / 002</span></div>
@@ -428,6 +442,24 @@ $('claimBonus').onclick=async()=>{
 
 
 
+async function loadDailyTasks(){
+ const panel=$('dailyTasks');if(!user){panel.classList.remove('visible');return}
+ panel.classList.add('visible');$('tasksGrid').innerHTML='<div class="tasks-loading">Загружаем задания…</div>';
+ const {data,error}=await supabase.rpc('berlin_daily_tasks_status');
+ if(error){$('tasksGrid').innerHTML='<div class="tasks-error">Не удалось загрузить задания: '+safeText(error.message)+'</div>';return}
+ const tasks=data?.tasks||[];
+ if(data?.reset_at){const reset=new Date(data.reset_at);$('tasksReset').textContent='Сброс: '+reset.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' UTC'}
+ $('tasksGrid').innerHTML=tasks.map(task=>{const progress=Number(task.progress||0),target=Number(task.target||1),done=progress>=target,claimed=!!task.claimed;return '<article class="daily-task"><strong>'+safeText(task.title)+'</strong><small>'+safeText(task.description)+'</small><div class="task-progress"><span style="width:'+Math.min(100,progress/target*100)+'%"></span></div><div class="task-foot"><span>'+progress+' / '+target+'</span><span>+ '+Number(task.reward).toLocaleString('ru-RU')+' 🪙</span></div><button class="btn '+(claimed?'ghost':'')+' task-claim" type="button" data-task-key="'+safeText(task.key)+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'НАГРАДА ПОЛУЧЕНА':done?'ЗАБРАТЬ НАГРАДУ':'В ПРОЦЕССЕ')+'</button></article>'}).join('');
+ document.querySelectorAll('[data-task-key]').forEach(button=>button.onclick=()=>claimDailyTask(button.dataset.taskKey,button));
+}
+async function claimDailyTask(key,button){
+ if(!user||button.disabled)return;button.disabled=true;button.textContent='НАЧИСЛЯЕМ…';
+ const {data,error}=await supabase.rpc('claim_berlin_daily_task',{p_task_key:key});
+ if(error){button.disabled=false;button.textContent='ПОВТОРИТЬ';$('result').textContent='Не удалось получить награду: '+error.message;return}
+ $('balance').textContent=Number(data.balance).toLocaleString('ru-RU');
+ $('result').textContent='Ежедневное задание выполнено: +'+Number(data.reward).toLocaleString('ru-RU')+' 🪙';
+ await loadDailyTasks();
+}
 async function loadMarket(){
  const {data,error}=await supabase.from('market_listings').select('id,seller_id,item_name,item_icon,case_name,price,created_at').eq('status','active').order('created_at',{ascending:false}).limit(80);
  if(error){$('marketGrid').innerHTML='<div class="market-empty">Не удалось загрузить магазин: '+safeText(error.message)+'</div>';return}
@@ -561,6 +593,7 @@ async function refresh(){
  $('authBtn').textContent=user?'Выйти':'Войти';$('accountPanel').classList.toggle('visible',!!user);$('profileStats').classList.toggle('visible',!!user);if(user){const meta=user.user_metadata||{};const steamId=meta.steam_id||'';const displayName=meta.steam_display_name||meta.full_name||meta.name||user.email||'Игрок BERLIN';const avatar=meta.steam_avatar_url||meta.avatar_url||'';$('accountEmail').textContent=displayName;$('accountSteamId').textContent=steamId?'STEAM ID: '+steamId:'ПРОФИЛЬ BERLIN CASES';$('accountAvatar').src=avatar||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2224%22 fill=%22%237c0014%22/%3E%3Ctext x=%2224%22 y=%2232%22 text-anchor=%22middle%22 font-size=%2225%22 fill=%22white%22%3EB%3C/text%3E%3C/svg%3E';const link=$('steamProfileLink');if(steamId){link.href='https://steamcommunity.com/profiles/'+encodeURIComponent(steamId);link.hidden=false}else{link.hidden=true} $('accountState').textContent='ONLINE'}
  if(!user){$('dailyBonus').classList.remove('visible');if(bonusClock)clearInterval(bonusClock);bonusNextAt=null;$('balance').textContent='—';$('invCount').textContent='0 предметов';$('inventoryGrid').innerHTML='<div class="muted">Войди, чтобы увидеть инвентарь.</div>';$('openBtn').disabled=true;$('result').textContent='Войди или создай аккаунт, чтобы открыть кейсы.';return}
  await loadBonusStatus();
+ await loadDailyTasks();
  const [profile,inv,history,profileStats]=await Promise.all([
   supabase.from('profiles').select('balance').eq('id',user.id).single(),
   supabase.from('inventory').select('id,item_name,item_icon,case_name,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(40),
