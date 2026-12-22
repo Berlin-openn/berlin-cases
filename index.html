@@ -45,6 +45,14 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 @media(max-width:600px){.account-panel{padding:13px;gap:8px}.account-meta{font-size:10px}}
 
 
+
+/* Real CS2 item artwork */
+.cs2-art{width:100%;height:100%;max-width:180px;max-height:105px;object-fit:contain;filter:drop-shadow(0 10px 12px #000b);display:block;margin:auto}
+.case .cs2-art{max-width:220px;max-height:132px}
+.drop-icon .cs2-art{max-width:100%;max-height:66px}
+.item .cs2-art{max-width:100px;max-height:66px}
+.inv .cs2-art{height:58px;max-width:100%;max-height:58px}
+
 /* BERLIN CASES — case discovery and drop preview */
 .case-tools{display:flex;gap:10px;align-items:center;margin:0 0 15px;flex-wrap:wrap}
 .case-search{flex:1 1 220px;min-width:0;background:#141416;border:1px solid #36363b;border-radius:10px;color:#fff;padding:12px 14px;font:inherit;outline:none}
@@ -87,6 +95,27 @@ const SUPABASE_ANON_KEY = 'sb_publishable_evM5S9dZ8gX4GH8dkbpvUw_SeSJDnLy';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 let cases=[],selected=null,busy=false,user=null;
+let skinByName=new Map();
+const SKIN_CATALOG_URL='https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json';
+function normSkinName(s){return String(s||'').toLowerCase().replace(/\u2122/g,'').replace(/\s+/g,' ').trim()}
+function safeText(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function skinArt(name,icon,cls='cs2-art'){
+ const skin=skinByName.get(normSkinName(name));
+ return skin?.image?'<img class="'+cls+'" src="'+safeText(skin.image)+'" alt="'+safeText(name||'CS2 skin')+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':(icon||'🎯');
+}
+async function loadSkinCatalog(){
+ try{
+  const cached=localStorage.getItem('berlin_cs2_skins_v1');
+  let list=cached?JSON.parse(cached):null;
+  if(!Array.isArray(list)){
+   const res=await fetch(SKIN_CATALOG_URL,{cache:'force-cache'});
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   list=await res.json();
+   try{localStorage.setItem('berlin_cs2_skins_v1',JSON.stringify(list))}catch(_){}
+  }
+  skinByName=new Map(list.filter(x=>x?.name&&x?.image).map(x=>[normSkinName(x.name),x]));
+ }catch(e){console.warn('CS2 artwork catalog unavailable:',e)}
+}
 function setStatus(message,error=false){$('authStatus').textContent=message;$('authStatus').classList.toggle('error',error)}
 function showAuth(){$('modal').classList.add('show')}
 function closeAuth(){$('modal').classList.remove('show');setStatus('')}
@@ -154,6 +183,6 @@ $('openBtn').onclick=async()=>{
  setTimeout(async()=>{$('opening').classList.remove('is-spinning');$('result').textContent='ВЫПАЛО: '+outcome.item_name+' '+outcome.item_icon;$('result').classList.add('win');busy=false;await refresh()},4300);
 };
 supabase.auth.onAuthStateChange(()=>setTimeout(refresh,0));
-await loadCases();await refresh();
+await loadSkinCatalog();await loadCases();await refresh();
 </script>
 </body></html>
