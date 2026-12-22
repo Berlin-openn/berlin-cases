@@ -221,6 +221,30 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .rank-badge.rank-silver{color:#d7e2f1;border-color:#b8c5d699;background:#b8c5d620}
 .rank-badge.rank-gold{color:#ffdc76;border-color:#f0bd4299;background:#f0bd4220}
 .rank-badge.rank-legend{color:#efb5ff;border-color:#d45cffaa;background:linear-gradient(100deg,#d45cff22,#ff526622);box-shadow:0 0 14px #d45cff22}
+
+/* BERLIN public XP leaderboard */
+.leaderboard{margin:18px 0 24px;padding:22px;border:1px solid #38282d;border-radius:15px;background:linear-gradient(145deg,#191416,#101012);box-shadow:0 12px 35px #0003}
+.leaderboard-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.leaderboard-head h2{margin:4px 0;font-size:clamp(20px,3vw,27px);font-weight:950}
+.leaderboard-head p{margin:0;color:#969096;font-size:12px}
+.leaderboard-refresh{white-space:nowrap;font-size:10px;padding:9px 12px}
+.leaderboard-table-wrap{overflow-x:auto}
+.leaderboard-table{width:100%;border-collapse:collapse;min-width:520px;text-align:left}
+.leaderboard-table th{padding:11px 12px;color:#777078;font-size:9px;letter-spacing:.1em;font-weight:950;border-bottom:1px solid #392e32}
+.leaderboard-table td{padding:13px 12px;border-bottom:1px solid #2a2225;font-size:12px;font-weight:750}
+.leaderboard-table tbody tr:last-child td{border-bottom:0}
+.leaderboard-table tbody tr:first-child td{color:#ffdc76}
+.leaderboard-table tbody tr:nth-child(2) td{color:#d7e2f1}
+.leaderboard-table tbody tr:nth-child(3) td{color:#e5a477}
+.leaderboard-place{font-weight:1000;font-variant-numeric:tabular-nums;color:#ff6574}
+.leaderboard-player{color:#f3edf0;max-width:180px;overflow-wrap:anywhere}
+.leaderboard-rank{display:inline-flex;padding:4px 7px;border-radius:5px;border:1px solid #55434a;background:#251c20;color:#d9cbd1;font-size:9px;font-weight:950;white-space:nowrap}
+.leaderboard-rank.gold{color:#ffdc76;border-color:#a47c2e;background:#f0bd4218}
+.leaderboard-rank.legend{color:#efb5ff;border-color:#9c4db4;background:#d45cff18}
+.leaderboard-xp{color:#ff6574;font-variant-numeric:tabular-nums;white-space:nowrap}
+.leaderboard-empty{text-align:center!important;color:#918990!important;padding:24px!important}
+.leaderboard-foot{margin-top:12px;color:#777078;font-size:9px;font-weight:900;letter-spacing:.12em}
+@media(max-width:600px){.leaderboard{padding:15px 11px}.leaderboard-head{align-items:flex-start}.leaderboard-head p{max-width:220px}.leaderboard-refresh{font-size:9px;padding:8px}}
 </style>
 </head>
 <body>
@@ -239,6 +263,7 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 <section class="level-rewards" id="levelRewards"><div class="level-rewards-head"><div><div class="eyebrow">BERLIN LEVEL REWARDS</div><h2>Награды за уровни</h2><p>Достигай новых уровней и забирай монеты.</p></div></div><div class="level-rewards-grid" id="levelRewardsGrid"><div class="tasks-loading">Загружаем награды…</div></div></section>
 <section class="daily-bonus" id="dailyBonus"><div class="bonus-copy"><strong>🎁 Ежедневный бонус BERLIN</strong><small>Забирай 100 виртуальных монет каждые 24 часа.</small></div><div class="bonus-action"><span class="bonus-status" id="bonusStatus">Проверяем бонус…</span><button class="btn" id="claimBonus" type="button" disabled>ЗАБРАТЬ 100 🪙</button></div></section>
 <section class="daily-tasks" id="dailyTasks"><div class="tasks-heading"><div><div class="eyebrow">BERLIN DAILY CHALLENGE</div><h2>Ежедневные задания</h2><p>Выполняй задания, забирай монеты. Прогресс обновляется после каждого открытия.</p></div><span class="tasks-reset" id="tasksReset">Обновление каждый день</span></div><div class="tasks-grid" id="tasksGrid"><div class="tasks-loading">Загружаем задания…</div></div></section>
+<section class="leaderboard" id="leaderboard"><div class="leaderboard-head"><div><div class="eyebrow">BERLIN COMPETITIVE</div><h2>Топ игроков</h2><p>Рейтинг сообщества по накопленному BERLIN XP.</p></div><button class="btn ghost leaderboard-refresh" id="leaderboardRefresh" type="button">↻ ОБНОВИТЬ</button></div><div class="leaderboard-table-wrap"><table class="leaderboard-table"><thead><tr><th>МЕСТО</th><th>ИГРОК</th><th>УРОВЕНЬ</th><th>ОТКРЫТИЯ</th><th>BERLIN XP</th></tr></thead><tbody id="leaderboardRows"><tr><td colspan="5" class="leaderboard-empty">Загружаем рейтинг…</td></tr></tbody></table></div><div class="leaderboard-foot" id="leaderboardFoot">ТОП-50 BERLIN CASES</div></section>
 
 <section class="hero"><div><div class="eyebrow">НОВЫЙ УРОВЕНЬ ОТКРЫТИЙ</div><h1>ТВОЙ ДРОП.<br><span>ТВОЙ МОМЕНТ.</span></h1><p>Открывай кейсы, собирай коллекцию и лови редкие предметы CS2.</p><div class="hero-actions"><a class="btn" href="#cases" style="text-decoration:none">ВЫБРАТЬ КЕЙС</a><a class="btn ghost" href="#opening" style="text-decoration:none">КАК ЭТО РАБОТАЕТ</a></div></div><div class="hero-art">🎁</div></section>
 <div class="section-head" id="cases"><div><h2>Выбери кейс</h2><span>Четыре коллекции · виртуальные монеты</span></div><span>BERLIN DROP / 002</span></div>
@@ -474,6 +499,18 @@ $('claimBonus').onclick=async()=>{
 
 
 
+async function loadLeaderboard(){
+ const rows=$('leaderboardRows'),refreshButton=$('leaderboardRefresh');
+ if(rows)rows.innerHTML='<tr><td colspan="5" class="leaderboard-empty">Обновляем рейтинг…</td></tr>';
+ if(refreshButton)refreshButton.disabled=true;
+ const {data,error}=await supabase.rpc('berlin_leaderboard');
+ if(refreshButton)refreshButton.disabled=false;
+ if(error){if(rows)rows.innerHTML='<tr><td colspan="5" class="leaderboard-empty">Не удалось загрузить рейтинг.</td></tr>';console.error('BERLIN leaderboard:',error);return}
+ const players=data||[];
+ if(!players.length){rows.innerHTML='<tr><td colspan="5" class="leaderboard-empty">Пока нет игроков в рейтинге. Открой первый кейс!</td></tr>';$('leaderboardFoot').textContent='РЕЙТИНГ ПОЯВИТСЯ ПОСЛЕ ПЕРВЫХ ИГРОВЫХ РЕЗУЛЬТАТОВ';return}
+ rows.innerHTML=players.map((p,index)=>{const level=Number(p.player_level||1),tier=level>=10?'legend':level>=5?'gold':level>=3?'silver':level>=2?'bronze':'recruit';const title=level>=10?'ЛЕГЕНДА':level>=5?'ЗОЛОТО':level>=3?'СЕРЕБРО':level>=2?'БРОНЗА':'НОВИЧОК';const place=index===0?'🥇':index===1?'🥈':index===2?'🥉':String(index+1);return '<tr><td class="leaderboard-place">'+place+'</td><td class="leaderboard-player">'+safeText(p.player_name||'Игрок BERLIN')+'</td><td><span class="leaderboard-rank '+(tier==='legend'?'legend':tier==='gold'?'gold':'')+'">'+title+' · '+level+'</span></td><td>'+Number(p.total_openings||0).toLocaleString('ru-RU')+'</td><td class="leaderboard-xp">'+Number(p.xp||0).toLocaleString('ru-RU')+' XP</td></tr>'}).join('');
+ $('leaderboardFoot').textContent='В РЕЙТИНГЕ: '+players.length+' ИГРОКОВ · СОРТИРОВКА ПО XP';
+}
 async function loadLevelRewards(){
  const panel=$('levelRewards');if(!user){panel.classList.remove('visible');return}
  panel.classList.add('visible');$('levelRewardsGrid').innerHTML='<div class="tasks-loading">Загружаем награды…</div>';
@@ -636,6 +673,8 @@ async function sellInventoryItem(itemId,button){
  $('result').textContent='ПРОДАНО: '+sale.item_name+' · +'+Number(sale.sold_price).toLocaleString('ru-RU')+' 🪙';
  $('balance').textContent=Number(sale.new_balance).toLocaleString('ru-RU');await refresh();
 }
+$('leaderboardRefresh').addEventListener('click',loadLeaderboard);
+loadLeaderboard();
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();user=session?.user||null;
  $('authBtn').textContent=user?'Выйти':'Войти';$('accountPanel').classList.toggle('visible',!!user);$('profileStats').classList.toggle('visible',!!user);if(user){const meta=user.user_metadata||{};const steamId=meta.steam_id||'';const displayName=meta.steam_display_name||meta.full_name||meta.name||user.email||'Игрок BERLIN';const avatar=meta.steam_avatar_url||meta.avatar_url||'';$('accountEmail').textContent=displayName;$('accountSteamId').textContent=steamId?'STEAM ID: '+steamId:'ПРОФИЛЬ BERLIN CASES';$('accountAvatar').src=avatar||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2224%22 fill=%22%237c0014%22/%3E%3Ctext x=%2224%22 y=%2232%22 text-anchor=%22middle%22 font-size=%2225%22 fill=%22white%22%3EB%3C/text%3E%3C/svg%3E';const link=$('steamProfileLink');if(steamId){link.href='https://steamcommunity.com/profiles/'+encodeURIComponent(steamId);link.hidden=false}else{link.hidden=true} $('accountState').textContent='ONLINE'}
