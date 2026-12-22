@@ -84,6 +84,19 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .case-cover .case-sub{font:700 6px Inter,system-ui,sans-serif;letter-spacing:1.5px;fill:#fff;opacity:.7}
 .case-cover .case-emblem{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 @media(max-width:600px){.case .emoji{height:132px;margin:-2px -2px 7px}.case-cover{max-height:130px}}
+
+/* CS2 rarity presentation */
+.rarity-card{--rarity:#8c929c;border-color:color-mix(in srgb,var(--rarity) 48%,#303034)!important;box-shadow:inset 0 -3px 0 var(--rarity),0 0 18px color-mix(in srgb,var(--rarity) 12%,transparent)}
+.rarity-tag{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:3px 7px;border-radius:5px;background:color-mix(in srgb,var(--rarity) 17%,#111);border:1px solid color-mix(in srgb,var(--rarity) 40%,transparent);color:var(--rarity);font-size:9px;font-weight:950;letter-spacing:.07em;text-transform:uppercase}
+.item{border-color:color-mix(in srgb,var(--rarity,#777) 45%,#39393d);box-shadow:inset 0 -3px 0 var(--rarity,#777)}
+.item .item-rarity{font-size:9px;color:var(--rarity,#aaa);font-weight:850;text-transform:uppercase;letter-spacing:.05em}
+.drop-item.rarity-card{box-shadow:inset 0 -3px 0 var(--rarity),0 0 15px color-mix(in srgb,var(--rarity) 10%,transparent)}
+.inv.rarity-card{box-shadow:inset 0 -3px 0 var(--rarity),0 0 16px color-mix(in srgb,var(--rarity) 12%,transparent)}
+.history-row.rarity-card{box-shadow:inset 3px 0 0 var(--rarity)}
+#result.rare-win{color:var(--win-rarity,#ff6574);text-shadow:0 0 22px color-mix(in srgb,var(--win-rarity,#ed102b) 55%,transparent);font-size:16px;animation:rareReveal .7s cubic-bezier(.16,1,.3,1)}
+@keyframes rareReveal{0%{opacity:0;transform:scale(.82);filter:blur(5px)}65%{opacity:1;transform:scale(1.08);filter:blur(0)}100%{transform:scale(1)}}
+.roulette-wrap.rare-drop{box-shadow:0 0 0 1px var(--win-rarity),0 0 42px color-mix(in srgb,var(--win-rarity) 25%,transparent)}
+@media(prefers-reduced-motion:reduce){#result.rare-win{animation:none}}
 </style>
 </head>
 <body>
@@ -127,6 +140,14 @@ function skinArt(name,icon,cls='cs2-art'){
  const key=normSkinName(name),alias=SKIN_ALIASES[key],skin=skinByName.get(key)||skinByName.get(normSkinName(alias));
  return skin?.image?'<img class="'+cls+'" src="'+safeText(skin.image)+'" alt="'+safeText(name||'CS2 skin')+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML=\'🎯\'">':(icon||'🎯');
 }
+function skinRarity(name){
+ const key=normSkinName(name),alias=SKIN_ALIASES[key],skin=skinByName.get(key)||skinByName.get(normSkinName(alias));
+ const rarity=skin?.rarity;
+ const color=rarity?.color||'#8c929c';
+ return {color,label:rarity?.name||'Редкость не определена',id:rarity?.id||''};
+}
+function rarityStyle(name){return '--rarity:'+skinRarity(name).color}
+function rarityTag(name){const r=skinRarity(name);return '<span class="rarity-tag" style="--rarity:'+r.color+'">'+safeText(r.label)+'</span>'}
 async function loadSkinCatalog(){
  try{
   const cacheKey='berlin_cs2_skins_v2';
@@ -172,7 +193,7 @@ function makeRoulette(pool,winner=null){
  if(!pool?.length){$('roulette').innerHTML='';return}
  const arr=Array.from({length:27},()=>pool[Math.floor(Math.random()*pool.length)]);
  if(winner)arr[22]={name:winner.item_name,icon:winner.item_icon};
- $('roulette').innerHTML=arr.map(p=>`<div class="item"><div class="skin">${skinArt(p.name,p.icon)}</div><strong>${p.name}</strong><small>CS2 ITEM</small></div>`).join('');
+ $('roulette').innerHTML=arr.map(p=>{const r=skinRarity(p.name);return `<div class="item" style="--rarity:${r.color}"><div class="skin">${skinArt(p.name,p.icon)}</div><strong>${safeText(p.name)}</strong><small class="item-rarity">${safeText(r.label)}</small></div>`}).join('');
  $('roulette').style.transition='none';$('roulette').style.transform='translateX(0px)';
  requestAnimationFrame(()=>requestAnimationFrame(()=>$('roulette').style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)'));
 }
@@ -202,7 +223,17 @@ async function loadCases(){
  document.querySelectorAll('.case').forEach(el=>el.querySelector('button').onclick=()=>selectCase(el.dataset.id));
  if(cases.length)selectCase(cases[0].id);else $('result').textContent='В базе пока нет активных кейсов.';
 }
-function renderDropPreview(c){const items=c?.case_items||[];$('dropTitle').textContent=c?c.name+' — содержимое':'Предметы внутри';$('dropTotal').textContent=items.length+' ПРЕДМЕТОВ';if(!items.length){$('dropGrid').innerHTML='<div class="drop-empty">В этом кейсе пока нет предметов.</div>';return}const total=items.reduce((s,x)=>s+Math.max(0,Number(x.weight)||0),0);$('dropGrid').innerHTML=items.map(x=>{const w=Math.max(0,Number(x.weight)||0),chance=total>0?(w/total*100):0;const rare=chance<2?'#b04cff':chance<8?'#d85bff':chance<25?'#438bff':'#8c929c';return '<article class="drop-item" style="--rarity:'+rare+'"><div class="drop-icon>'+skinArt(x.name,x.icon)+'</div><div class="drop-name" title="'+String(x.name||'Предмет').replace(/"/g,'&quot;')+'">'+(x.name||'Предмет')+'</div><div class="drop-chance">'+(total>0?chance.toFixed(2).replace('.',',')+'% веса':'Шанс не указан')+'</div></article>'}).join('')}
+function renderDropPreview(c){
+ const items=c?.case_items||[];
+ $('dropTitle').textContent=c?c.name+' — содержимое':'Предметы внутри';
+ $('dropTotal').textContent=items.length+' ПРЕДМЕТОВ';
+ if(!items.length){$('dropGrid').innerHTML='<div class="drop-empty">В этом кейсе пока нет предметов.</div>';return}
+ const total=items.reduce((s,x)=>s+Math.max(0,Number(x.weight)||0),0);
+ $('dropGrid').innerHTML=items.map(x=>{
+  const w=Math.max(0,Number(x.weight)||0),chance=total>0?(w/total*100):0,r=skinRarity(x.name);
+  return '<article class="drop-item rarity-card" style="--rarity:'+r.color+'"><div class="drop-icon">'+skinArt(x.name,x.icon)+'</div><div class="drop-name" title="'+safeText(x.name||'Предмет')+'">'+safeText(x.name||'Предмет')+'</div>'+rarityTag(x.name)+'<div class="drop-chance">'+(total>0?chance.toFixed(2).replace('.',',')+'% веса':'Шанс не указан')+'</div></article>'
+ }).join('')
+}
 $('caseSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('ru');let visible=0;document.querySelectorAll('.case').forEach(el=>{const show=el.textContent.toLocaleLowerCase('ru').includes(q);el.classList.toggle('hidden',!show);if(show)visible++});$('caseCount').textContent=visible+' ИЗ '+cases.length+' КЕЙСОВ'});
 function selectCase(id){selected=cases.find(c=>String(c.id)===String(id))||null;if(!selected)return;document.querySelectorAll('.case').forEach(el=>el.classList.toggle('selected',el.dataset.id===String(id)));$('openingTitle').textContent=selected.name;$('result').classList.remove('win');$('result').textContent='Кейс выбран. Удачи с дропом.';makeRoulette(selected.case_items);renderDropPreview(selected);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА 🪙 '+selected.price}
 async function refresh(){
@@ -217,11 +248,12 @@ async function refresh(){
  if(profile.error){$('balance').textContent='ошибка';$('result').textContent='Профиль не найден. Проверь, что SQL trigger создан: '+profile.error.message}
  else $('balance').textContent=Number(profile.data.balance).toLocaleString('ru-RU');
  if(inv.error){$('inventoryGrid').innerHTML='<div class="muted">Ошибка инвентаря: '+inv.error.message+'</div>'}
- else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>`<div class="inv"><div>${skinArt(x.item_name,x.item_icon)}</div><strong>${x.item_name}</strong><small>${x.case_name}</small></div>`).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
- $('invCount').textContent=(inv.data?.length||0)+' предметов';if(history.error){$('historyList').innerHTML='<div class="history-empty">Не удалось загрузить историю: '+safeText(history.error.message)+'</div>'; $('historyCount').textContent='—'}else{const rows=history.data||[];$('historyCount').textContent=rows.length+' ОТКРЫТИЙ';$('historyList').innerHTML=rows.length?rows.map(x=>{const d=new Date(x.created_at);const date=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const caseName=x.cases?.name||'Кейс BERLIN';return '<article class="history-row"><div class="history-art">'+skinArt(x.item_name,x.item_icon)+'</div><div class="history-info"><strong>'+safeText(x.item_name)+'</strong><small>'+safeText(caseName)+'</small></div><div class="history-cost">− 🪙 '+Number(x.price_paid).toLocaleString('ru-RU')+'<time class="history-date">'+date+'</time></div></article>'}).join(''):'<div class="history-empty">Пока нет открытий. Выбери кейс и сделай первый дроп!</div>'}$('openBtn').disabled=!selected||busy;
+ else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>`<div class="inv rarity-card" style="${rarityStyle(x.item_name)}"><div>${skinArt(x.item_name,x.item_icon)}</div><strong>${safeText(x.item_name)}</strong>${rarityTag(x.item_name)}<small>${safeText(x.case_name)}</small></div>`).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
+ $('invCount').textContent=(inv.data?.length||0)+' предметов';if(history.error){$('historyList').innerHTML='<div class="history-empty">Не удалось загрузить историю: '+safeText(history.error.message)+'</div>'; $('historyCount').textContent='—'}else{const rows=history.data||[];$('historyCount').textContent=rows.length+' ОТКРЫТИЙ';$('historyList').innerHTML=rows.length?rows.map(x=>{const d=new Date(x.created_at);const date=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const caseName=x.cases?.name||'Кейс BERLIN';return '<article class="history-row rarity-card" style="'+rarityStyle(x.item_name)+'"><div class="history-art">'+skinArt(x.item_name,x.item_icon)+'</div><div class="history-info"><strong>'+safeText(x.item_name)+'</strong>'+rarityTag(x.item_name)+'<small>'+safeText(caseName)+'</small></div><div class="history-cost">− 🪙 '+Number(x.price_paid).toLocaleString('ru-RU')+'<time class="history-date">'+date+'</time></div></article>'}).join(''):'<div class="history-empty">Пока нет открытий. Выбери кейс и сделай первый дроп!</div>'}$('openBtn').disabled=!selected||busy;
 }
 $('openBtn').onclick=async()=>{
  if(!user){showAuth();return}if(!selected||busy)return;
+ $('result').classList.remove('rare-win');$('roulette').parentElement.classList.remove('rare-drop');
  busy=true;$('openBtn').disabled=true;$('opening').classList.add('is-spinning');$('result').classList.remove('win');$('result').textContent='Сервер выбирает предмет…';
  const pool=selected.case_items;makeRoulette(pool);
  const {data,error}=await supabase.rpc('open_case',{p_case_id:selected.id});
@@ -231,7 +263,7 @@ $('openBtn').onclick=async()=>{
  makeRoulette(pool,outcome);
  const center=$('roulette').parentElement.clientWidth/2,itemCenter=22*122+56;
  $('roulette').style.transform=`translateX(${center-itemCenter}px)`;
- setTimeout(async()=>{$('opening').classList.remove('is-spinning');$('result').textContent='ВЫПАЛО: '+outcome.item_name+' '+outcome.item_icon;$('result').classList.add('win');busy=false;await refresh()},4300);
+ setTimeout(async()=>{$('opening').classList.remove('is-spinning');const winRarity=skinRarity(outcome.item_name);$('result').textContent='ВЫПАЛО: '+outcome.item_name+' · '+winRarity.label;$('result').style.setProperty('--win-rarity',winRarity.color);$('result').classList.add('win');if(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary')){$('result').classList.add('rare-win');$('roulette').parentElement.classList.add('rare-drop');$('roulette').parentElement.style.setProperty('--win-rarity',winRarity.color)}busy=false;await refresh()},4300);
 };
 async function finishSteamLogin(){
  const url=new URL(window.location.href);
