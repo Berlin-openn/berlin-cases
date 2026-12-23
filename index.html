@@ -608,7 +608,7 @@ function renderDropPreview(c){
  const total=items.reduce((s,x)=>s+Math.max(0,Number(x.weight)||0),0);
  $('dropGrid').innerHTML=items.map(x=>{
   const w=Math.max(0,Number(x.weight)||0),chance=total>0?(w/total*100):0,r=skinRarity(x.name);
-  return '<article class="drop-item rarity-card" style="--rarity:'+r.color+'"><div class="drop-icon">'+skinArt(x.name,x.icon)+'</div><div class="drop-name" title="'+safeText(x.name||'Предмет')+'">'+safeText(x.name||'Предмет')+'</div>'+rarityTag(x.name)+'<div class="drop-chance">'+(total>0?chance.toFixed(2).replace('.',',')+'% веса':'Шанс не указан')+'</div></article>'
+  return '<article class="drop-item rarity-card" style="--rarity:'+r.color+'"><div class="drop-icon">'+skinArt(x.name,x.icon)+'</div><div class="drop-name" title="'+safeText(x.name||'Предмет')+'">'+safeText(x.name||'Предмет')+'</div>'+rarityTag(x.name)+'<div class="drop-chance">'+(total>0?chance.toFixed(2).replace('.',',')+'% шанс':'Шанс не указан')+'</div></article>'
  }).join('')
 }
 $('caseSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('ru');let visible=0;document.querySelectorAll('.case').forEach(el=>{const show=el.textContent.toLocaleLowerCase('ru').includes(q);el.classList.toggle('hidden',!show);if(show)visible++});$('caseCount').textContent=visible+' ИЗ '+cases.length+' КЕЙСОВ'});
