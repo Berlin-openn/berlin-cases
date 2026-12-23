@@ -499,10 +499,23 @@ main{max-width:1320px;padding-top:24px}
 @media(max-width:750px){header{height:auto;min-height:66px;flex-wrap:wrap;padding:9px 13px}.right{margin-left:auto}nav{order:3;width:100%;overflow-x:auto;display:flex;gap:18px;padding:3px 0 5px;scrollbar-width:none}nav a{white-space:nowrap}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){header{min-height:62px}.logo{font-size:16px}.right{gap:6px}.balance{font-size:10px;padding:7px 8px}.currency-select{font-size:10px;padding:7px 4px;max-width:75px}nav{gap:16px}nav a{font-size:9px}main{padding-top:16px}.hero{min-height:220px;padding:24px 19px}.hero h1{font-size:36px}.section-head{margin-top:27px}.live-grid>*{flex-basis:160px}}
 
+
+/* Separate inventory tools into dedicated tabs */
+.tool-tabs{margin:18px 0 16px;padding:18px;border:1px solid #4d3a68;border-radius:14px;background:linear-gradient(145deg,#1d1728,#100e17);box-shadow:0 16px 38px #0006}
+.tool-tabs-head h2{margin:4px 0;font-size:21px;letter-spacing:-.03em}.tool-tabs-head p{margin:0;color:#a99bb8;font-size:12px}
+.tool-tab-nav{display:flex;gap:8px;margin:17px 0 13px;padding:5px;border:1px solid #3e3150;border-radius:11px;background:#100d16}
+.tool-tab{flex:1;min-width:0;padding:12px 15px;border:1px solid transparent;border-radius:8px;background:transparent;color:#a99bb8;font:inherit;font-size:12px;font-weight:900;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.tool-tab:hover{color:#fff;background:#21182e}.tool-tab.active{color:#fff;background:linear-gradient(135deg,#7944b8,#4e2a80);border-color:#a77add;box-shadow:0 5px 18px #8047bb44}
+.tool-pane[hidden]{display:none!important}.tool-pane{min-width:0}
+.tool-pane .contract-panel,.tool-pane .upgrade-panel{margin:0}
+.tool-pane[data-tool-pane="upgrade"] .upgrade-panel{display:block}
+.tool-pane[data-tool-pane="upgrade"] .upgrade-panel.visible{display:block}
+@media(max-width:600px){.tool-tabs{padding:13px}.tool-tab-nav{gap:5px}.tool-tab{padding:11px 7px;font-size:11px}.tool-tabs-head h2{font-size:19px}}
+
 </style>
 </head>
 <body>
-<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#dailyBonus">Бонусы</a><a href="#opening">Открытие</a><a href="#upgradePanel">Апгрейд</a><a href="#contractPanel">Контракты</a><a href="#market">Рынок</a><a href="#inventory">Инвентарь</a></nav><div class="right"><select id="currencySelect" aria-label="Валюта баланса" class="currency-select"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="RUB">₽ RUB</option><option value="GBP">£ GBP</option></select><div class="balance"><span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
+<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#dailyBonus">Бонусы</a><a href="#opening">Открытие</a><a href="#tools" data-nav-tool="upgrade">Апгрейд</a><a href="#tools" data-nav-tool="contract">Контракты</a><a href="#market">Рынок</a><a href="#inventory">Инвентарь</a></nav><div class="right"><select id="currencySelect" aria-label="Валюта баланса" class="currency-select"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="RUB">₽ RUB</option><option value="GBP">£ GBP</option></select><div class="balance"><span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
 <main>
 <section class="account-panel" id="accountPanel"><div class="account-main"><img class="account-avatar" id="accountAvatar" alt="Аватар профиля" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div class="account-copy"><strong id="accountEmail">Аккаунт BERLIN</strong><span class="rank-badge rank-recruit" id="profileRankBadge">◆ НОВИЧОК</span><div class="account-details"><small id="accountSteamId">Профиль игрока · BERLIN CASES</small><a class="steam-profile-link" id="steamProfileLink" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ ПРОФИЛЬ STEAM ↗</a></div></div></div><div class="account-meta"><b id="accountState">ONLINE</b>ЛИЧНЫЙ КАБИНЕТ</div></section>
 <section class="profile-stats" id="profileStats" aria-label="Статистика профиля">
@@ -528,19 +541,13 @@ main{max-width:1320px;padding-top:24px}
 <section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Результат выбирается базой данных и сохраняется в аккаунте.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button class="btn ghost" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК: ВКЛ</button><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></div></section>
 
 
-<div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="contract-panel" id="contractPanel">
- <div class="contract-head"><div><strong>📜 КОНТРАКТ ОБМЕНА</strong><small>Выбери 5 предметов. Их стоимость суммируется, а сервер выдаст случайный предмет из подходящего кейса.</small></div><span class="contract-count" id="contractCount">0 / 5</span></div>
- <div class="contract-meter"><i id="contractMeter"></i></div>
- <div class="contract-preview" id="contractPreview">Выбери предметы в инвентаре ниже.</div>
- <div class="contract-arena" id="contractArena">
-  <div class="contract-orbit"></div><div class="contract-result-art" id="contractResultArt">📦</div>
-  <div class="contract-result-name" id="contractResultName">ОЖИДАНИЕ КОНТРАКТА</div>
-  <div class="contract-countdown" id="contractCountdown">5 ПРЕДМЕТОВ → 1</div>
+<div class="section-head" id="inventory"><div><h2>Твой инвентарь</h2><span>Предметы хранятся в базе данных</span></div><span id="invCount">0 предметов</span></div><section class="tool-tabs" id="tools">
+ <div class="tool-tabs-head"><div><div class="eyebrow">BERLIN WORKSHOP</div><h2>Инструменты инвентаря</h2><p>Улучшай предметы или собирай контракты в отдельных разделах.</p></div></div>
+ <div class="tool-tab-nav" role="tablist" aria-label="Инструменты инвентаря">
+  <button class="tool-tab active" type="button" role="tab" aria-selected="true" data-tool-tab="upgrade">⚡ Апгрейд</button>
+  <button class="tool-tab" type="button" role="tab" aria-selected="false" data-tool-tab="contract">📜 Контракт обмена</button>
  </div>
- <button class="btn contract-run" id="contractRun" type="button" disabled>ОБМЕНЯТЬ 5 ПРЕДМЕТОВ</button>
- <div class="contract-message" id="contractMessage" aria-live="polite"></div>
-</section>
-<section class="upgrade-panel" id="upgradePanel">
+ <div class="tool-pane active" id="upgradePane" data-tool-pane="upgrade" role="tabpanel"><section class="upgrade-panel" id="upgradePanel">
  <div class="upgrade-head"><div><strong>⚡ АПГРЕЙД ПРЕДМЕТА</strong><small id="upgradeSourceLabel">Выбери предмет в инвентаре и улучши его до предмета из более дорогого кейса.</small></div><span class="upgrade-chance" id="upgradeChance">—%</span></div>
  <label class="upgrade-label" for="upgradeTarget">ЦЕЛЕВОЙ ПРЕДМЕТ</label>
  <select id="upgradeTarget" class="upgrade-select"><option value="">Сначала выбери исходный предмет</option></select>
@@ -553,7 +560,21 @@ main{max-width:1320px;padding-top:24px}
  </div>
  <div class="upgrade-foot"><span id="upgradeInfo">Шанс будет рассчитан автоматически.</span><button class="btn" id="upgradeRun" type="button" disabled>ЗАПУСТИТЬ АПГРЕЙД</button></div>
  <div class="upgrade-result" id="upgradeResult" aria-live="polite"></div>
+</section></div>
+ <div class="tool-pane" id="contractPane" data-tool-pane="contract" role="tabpanel" hidden><section class="contract-panel" id="contractPanel">
+ <div class="contract-head"><div><strong>📜 КОНТРАКТ ОБМЕНА</strong><small>Выбери 5 предметов. Их стоимость суммируется, а сервер выдаст случайный предмет из подходящего кейса.</small></div><span class="contract-count" id="contractCount">0 / 5</span></div>
+ <div class="contract-meter"><i id="contractMeter"></i></div>
+ <div class="contract-preview" id="contractPreview">Выбери предметы в инвентаре ниже.</div>
+ <div class="contract-arena" id="contractArena">
+  <div class="contract-orbit"></div><div class="contract-result-art" id="contractResultArt">📦</div>
+  <div class="contract-result-name" id="contractResultName">ОЖИДАНИЕ КОНТРАКТА</div>
+  <div class="contract-countdown" id="contractCountdown">5 ПРЕДМЕТОВ → 1</div>
+ </div>
+ <button class="btn contract-run" id="contractRun" type="button" disabled>ОБМЕНЯТЬ 5 ПРЕДМЕТОВ</button>
+ <div class="contract-message" id="contractMessage" aria-live="polite"></div>
+</section></div>
 </section>
+
 <section class="inventory" id="inventoryGrid"><div class="muted">Войди, чтобы увидеть инвентарь.</div></section>
 <div class="section-head" id="market"><div><h2>BERLIN MARKET</h2><span>Покупай и продавай предметы между игроками за монеты</span></div><span id="marketCount">0 ЛОТОВ</span></div>
 <section class="market-tools"><button class="btn ghost" id="marketRefresh" type="button">ОБНОВИТЬ МАГАЗИН</button><span>Комиссия 10% · Продавец получает 90% цены</span></section>
@@ -937,6 +958,22 @@ async function marketCancel(id,button){
 }
 $('marketRefresh').onclick=loadMarket;
 
+function activateToolTab(name){
+ const valid=name==='contract'?'contract':'upgrade';
+ document.querySelectorAll('[data-tool-tab]').forEach(button=>{
+  const active=button.dataset.toolTab===valid;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-selected',active?'true':'false');
+ });
+ document.querySelectorAll('[data-tool-pane]').forEach(pane=>{
+  const active=pane.dataset.toolPane===valid;
+  pane.classList.toggle('active',active);
+  pane.hidden=!active;
+ });
+}
+document.querySelectorAll('[data-tool-tab]').forEach(button=>button.addEventListener('click',()=>activateToolTab(button.dataset.toolTab)));
+document.querySelectorAll('[data-nav-tool]').forEach(link=>link.addEventListener('click',()=>activateToolTab(link.dataset.navTool)));
+
 function updateContractUI(){
  $('contractCount').textContent=contractItems.length+' / 5';
  $('contractMeter').style.width=(contractItems.length/5*100)+'%';
@@ -944,6 +981,7 @@ function updateContractUI(){
  $('contractPreview').textContent=contractItems.length===5?'Пять предметов выбраны. Подтверди обмен.': 'Выбрано '+contractItems.length+'. Нужно ещё '+(5-contractItems.length)+'.';
 }
 function toggleContractItem(id){
+ activateToolTab('contract');
  if(busy)return;
  if(contractItems.includes(id))contractItems=contractItems.filter(x=>x!==id);
  else if(contractItems.length<5)contractItems=[...contractItems,id];
@@ -973,6 +1011,7 @@ $('contractRun').onclick=async()=>{
 
 function upgradeValue(caseName){const c=cases.find(x=>x.name===caseName);return c?Math.max(1,Math.floor(Number(c.price)*.35)):0}
 function selectUpgradeSource(id,name,caseName){
+ activateToolTab('upgrade');
  const value=upgradeValue(caseName);if(!value)return;
  upgradeSource={id,name,caseName,value};
  $('upgradePanel').classList.add('visible');
