@@ -813,6 +813,8 @@ function casePalette(name){
  if(n.includes('ноч'))return {a:'#087fba',b:'#101e46',glow:'#0788d855',symbol:'city'};
  if(n.includes('фиолет'))return {a:'#a83aff',b:'#42106e',glow:'#a83aff55',symbol:'storm'};
  if(n.includes('золот'))return {a:'#f0b52c',b:'#70400c',glow:'#f0b52c55',symbol:'crown'};
+ if(n.includes('красная линия'))return {a:'#ff2948',b:'#510817',glow:'#ed102b66',symbol:'redline'};
+ if(n.includes('legends'))return {a:'#f1cf68',b:'#4b350b',glow:'#d9ae3d66',symbol:'legends'};
  return {a:'#ed1938',b:'#650d20',glow:'#ed193855',symbol:'berlin'};
 }
 function caseCover(name){
@@ -821,6 +823,8 @@ function caseCover(name){
  if(p.symbol==='city')emblem='<path class="case-emblem" d="M-23 13V-5h10v18M-7 13V-18H5v31M11 13V-9h12v22M-28 15h56"/><path class="case-emblem" d="M-18 -1h2m14 -10h2m13 7h2"/>';
  else if(p.symbol==='storm')emblem='<path class="case-emblem" d="M-17 -12c14 -15 32 0 17 10S-17 13 -4 17M10 -20l-7 15h10L-1 20"/>';
  else if(p.symbol==='crown')emblem='<path class="case-emblem" d="M-23 10l-5 -22 14 10 14 -18 14 18 14 -10 -5 22zM-22 15h44"/><circle cx="-28" cy="-13" r="2" fill="#fff"/><circle cx="0" cy="-30" r="2" fill="#fff"/><circle cx="28" cy="-13" r="2" fill="#fff"/>';
+ else if(p.symbol==='redline')emblem='<path class="case-emblem" d="M-24 15L-5 -18H8L-11 15zM4 15L23 -18M-23 -4h13M10 7h13"/><path class="case-emblem" d="M-28 22h56"/>';
+ else if(p.symbol==='legends')emblem='<path class="case-emblem" d="M-25 12l5 -22 20 12 20 -12 5 22zM-22 18h44"/><path class="case-emblem" d="M0 -25v-8m-5 4h10"/>';
  else emblem='<path class="case-emblem" d="M-23 -17h46v34h-46zM-13 -7h26v14h-26zM-4 -17v-7h8v7M-4 17v7h8v-7"/><path class="case-emblem" d="M-8 0h16M0 -8v16"/>';
  return '<svg class="case-cover" viewBox="0 0 240 160" role="img" aria-label="Кейс '+safe+'"><defs><linearGradient id="box-'+p.symbol+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p.a+'"/><stop offset="1" stop-color="'+p.b+'"/></linearGradient><linearGradient id="lid-'+p.symbol+'" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#ffffff55"/><stop offset="1" stop-color="#ffffff05"/></linearGradient></defs><g transform="translate(120 77)"><path d="M-65 -43L-2 -62 66 -42 4 -20Z" fill="url(#lid-'+p.symbol+')" class="case-face"/><path d="M-65 -43L4 -20 4 52 -65 26Z" fill="url(#box-'+p.symbol+')" class="case-face"/><path d="M4 -20L66 -42 66 27 4 52Z" fill="'+p.b+'" class="case-face"/><path d="M-65 -43L4 -20 66 -42" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M-54 -32L-54 18 4 40 4 -10Z" fill="none" stroke="#fff" stroke-opacity=".16"/><path d="M13 -13L56 -28 56 19 13 36Z" fill="#000" fill-opacity=".12"/><g transform="translate(-27 -3)">'+emblem+'</g><text x="0" y="61" text-anchor="middle" class="case-mark">BERLIN CASES</text><text x="0" y="-48" text-anchor="middle" class="case-sub">DROP SERIES  /  2026</text><rect x="-7" y="-24" width="14" height="9" rx="2" fill="#ffffffcc"/><path d="M-7 -20h14" stroke="'+p.b+'" stroke-width="1.5"/></g></svg>';
 }
