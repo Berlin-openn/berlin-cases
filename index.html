@@ -12,7 +12,7 @@ a{color:inherit}
 header{height:82px;border-bottom:1px solid #ffffff12;background:#09090bf0;display:flex;align-items:center;justify-content:space-between;padding:0 max(calc((100vw - 1200px)/2),22px);position:sticky;top:0;z-index:5;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0006}
 .logo{font-weight:950;letter-spacing:2px;font-size:21px;white-space:nowrap}.logo b{color:#ff243d;text-shadow:0 0 24px #ed102b66}
 nav{display:flex;gap:28px;color:#a8a8ad;font-size:12px;font-weight:850;letter-spacing:.09em;text-transform:uppercase}nav a{color:inherit;text-decoration:none;transition:color .2s}nav a:hover{color:#ff4055}
-.right{display:flex;align-items:center;gap:12px}.balance{background:#171719;border:1px solid #38383d;padding:9px 14px;border-radius:10px;font-weight:850;color:#fff}
+.right{display:flex;align-items:center;gap:12px}.currency-select{background:#171719;color:#fff;border:1px solid #38383d;border-radius:9px;padding:9px 8px;font-weight:800;max-width:92px}.balance{background:#171719;border:1px solid #38383d;padding:9px 14px;border-radius:10px;font-weight:850;color:#fff}
 .btn{border:1px solid #ff5266;border-radius:9px;padding:12px 18px;font-weight:900;letter-spacing:.035em;color:white;background:linear-gradient(135deg,#ff2944,#b6001b);cursor:pointer;box-shadow:0 8px 26px #e5092033;transition:transform .2s,filter .2s,box-shadow .2s}.btn:hover{filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 12px 30px #e5092044}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.ghost{background:#19191c;border:1px solid #39393e;box-shadow:none}.ghost:hover{background:#242428;border-color:#e50920}
 main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .hero{min-height:315px;display:flex;justify-content:space-between;align-items:center;gap:30px;padding:45px 48px;border:1px solid #68212b;border-radius:20px;background:radial-gradient(circle at 78% 45%,#8d102644,transparent 26%),radial-gradient(circle at 100% 0,#e509201b,transparent 36%),linear-gradient(112deg,#1b0c10,#111113 58%,#190a0e);overflow:hidden;position:relative;box-shadow:0 26px 80px #0008,inset 0 1px #ffffff0b}
@@ -414,7 +414,7 @@ header{height:70px}
 </style>
 </head>
 <body>
-<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#opening">Открытие</a><a href="#inventory">Инвентарь</a><a href="#market">Магазин</a><a href="#history">История</a></nav><div class="right"><div class="balance">🪙 <span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
+<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#opening">Открытие</a><a href="#inventory">Инвентарь</a><a href="#market">Магазин</a><a href="#history">История</a></nav><div class="right"><select id="currencySelect" aria-label="Валюта баланса" class="currency-select"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="RUB">₽ RUB</option><option value="GBP">£ GBP</option></select><div class="balance"><span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
 <main>
 <section class="account-panel" id="accountPanel"><div class="account-main"><img class="account-avatar" id="accountAvatar" alt="Аватар профиля" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div class="account-copy"><strong id="accountEmail">Аккаунт BERLIN</strong><span class="rank-badge rank-recruit" id="profileRankBadge">◆ НОВИЧОК</span><div class="account-details"><small id="accountSteamId">Профиль игрока · BERLIN CASES</small><a class="steam-profile-link" id="steamProfileLink" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ ПРОФИЛЬ STEAM ↗</a></div></div></div><div class="account-meta"><b id="accountState">ONLINE</b>ЛИЧНЫЙ КАБИНЕТ</div></section>
 <section class="profile-stats" id="profileStats" aria-label="Статистика профиля">
@@ -489,6 +489,18 @@ const SUPABASE_ANON_KEY = 'sb_publishable_evM5S9dZ8gX4GH8dkbpvUw_SeSJDnLy';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
 let cases=[],selected=null,busy=false,user=null,upgradeSource=null,contractItems=[];
+const CURRENCY_RATES={EUR:1,USD:1.0690,RUB:88.6137,GBP:0.83609};
+const CURRENCY_LOCALES={EUR:'de-DE',USD:'en-US',RUB:'ru-RU',GBP:'en-GB'};
+let selectedCurrency='EUR';
+function money(coins){const amount=(Number(coins)||0)/1000*CURRENCY_RATES[selectedCurrency];return new Intl.NumberFormat(CURRENCY_LOCALES[selectedCurrency],{style:'currency',currency:selectedCurrency,minimumFractionDigits:2,maximumFractionDigits:2}).format(amount)}
+async function saveCurrency(value){
+ if(!user)return;
+ const {data,error}=await supabase.rpc('set_profile_currency',{p_currency:value});
+ if(error){$('result').textContent='Не удалось сохранить валюту: '+error.message;$('currencySelect').value=selectedCurrency;return}
+ selectedCurrency=data||value;$('currencySelect').value=selectedCurrency;await refresh();
+}
+$('currencySelect').addEventListener('change',e=>saveCurrency(e.target.value));
+
 let skinByName=new Map();
 const SKIN_CATALOG_URL='https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json';
 function normSkinName(s){return String(s||'').toLowerCase().replace(/[™®]/g,'').replace(/^★\s*/,'').replace(/\s*\\(.*?\\)$/,'').replace(/\s+/g,' ').trim()}
@@ -643,7 +655,7 @@ async function loadCases(){
   const featured=(c.case_items||[]).slice().sort((a,b)=>Number(a.weight||0)-Number(b.weight||0))[0];
   const art=featured?skinArt(featured.name,featured.icon,'case-featured-skin'):caseCover(c.name);
   const rarity=featured?skinRarity(featured.name):{label:'BERLIN DROP',color:'#ed1938'};
-  return `<article class="case" data-id="${c.id}" style="--case-glow:${casePalette(c.name).glow};--case-rarity:${rarity.color}"><div class="case-featured"><span class="case-kicker">BERLIN DROP</span><div class="case-featured-art">${art}</div><span class="case-featured-rarity">${safeText(rarity.label)}</span></div><div class="case-card-info"><h3>${safeText(c.name)}</h3><small>${safeText(c.description||'Коллекция BERLIN')}</small><div class="case-card-meta"><span>${(c.case_items||[]).length} ПРЕДМЕТОВ</span><strong>🪙 ${Number(c.price).toLocaleString('ru-RU')}</strong></div><button class="btn choose">ОТКРЫТЬ КЕЙС</button></div></article>`;
+  return `<article class="case" data-id="${c.id}" style="--case-glow:${casePalette(c.name).glow};--case-rarity:${rarity.color}"><div class="case-featured"><span class="case-kicker">BERLIN DROP</span><div class="case-featured-art">${art}</div><span class="case-featured-rarity">${safeText(rarity.label)}</span></div><div class="case-card-info"><h3>${safeText(c.name)}</h3><small>${safeText(c.description||'Коллекция BERLIN')}</small><div class="case-card-meta"><span>${(c.case_items||[]).length} ПРЕДМЕТОВ</span><strong>🪙 ${money(c.price)}</strong></div><button class="btn choose">ОТКРЫТЬ КЕЙС</button></div></article>`;
  }).join('');$('caseCount').textContent=cases.length+' КЕЙСОВ';
  document.querySelectorAll('.case').forEach(el=>el.querySelector('button').onclick=()=>{selectCase(el.dataset.id);$('openBtn').click()});
  // Не выбираем кейс автоматически: после каждой перезагрузки пользователь выбирает его заново.
@@ -669,7 +681,7 @@ function renderDropPreview(c){
  }).join('')
 }
 $('caseSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('ru');let visible=0;document.querySelectorAll('.case').forEach(el=>{const show=el.textContent.toLocaleLowerCase('ru').includes(q);el.classList.toggle('hidden',!show);if(show)visible++});$('caseCount').textContent=visible+' ИЗ '+cases.length+' КЕЙСОВ'});
-function selectCase(id){selected=cases.find(c=>String(c.id)===String(id))||null;if(!selected)return;document.querySelectorAll('.case').forEach(el=>el.classList.toggle('selected',el.dataset.id===String(id)));$('openingTitle').textContent=selected.name;$('result').classList.remove('win');$('result').textContent='Кейс выбран. Удачи с дропом.';makeRoulette(selected.case_items);renderDropPreview(selected);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА 🪙 '+selected.price}
+function selectCase(id){selected=cases.find(c=>String(c.id)===String(id))||null;if(!selected)return;document.querySelectorAll('.case').forEach(el=>el.classList.toggle('selected',el.dataset.id===String(id)));$('openingTitle').textContent=selected.name;$('result').classList.remove('win');$('result').textContent='Кейс выбран. Удачи с дропом.';makeRoulette(selected.case_items);renderDropPreview(selected);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА '+money(selected.price)}
 let bonusNextAt=null,bonusClock=null;
 function updateBonusCountdown(){
  const btn=$('claimBonus'),status=$('bonusStatus');
@@ -694,7 +706,7 @@ $('claimBonus').onclick=async()=>{
  const btn=$('claimBonus');btn.disabled=true;btn.textContent='НАЧИСЛЯЕМ…';
  const {data,error}=await supabase.rpc('claim_daily_bonus');
  if(error){$('bonusStatus').textContent=error.message||'Ошибка получения бонуса';btn.disabled=false;btn.textContent='ЗАБРАТЬ 100 🪙';return}
- if(data?.claimed){$('bonusStatus').textContent='Получено +100 монет!';bonusNextAt=new Date(data.next_claim_at).getTime();$('balance').textContent=Number(data.balance).toLocaleString('ru-RU');}
+ if(data?.claimed){$('bonusStatus').textContent='Получено +100 монет!';bonusNextAt=new Date(data.next_claim_at).getTime();$('balance').textContent=money(data.balance);}
  else{bonusNextAt=data?.next_claim_at?new Date(data.next_claim_at).getTime():null;$('bonusStatus').textContent='Сегодня бонус уже получен.'}
  updateBonusCountdown();
 };
@@ -932,7 +944,7 @@ async function sellInventoryItem(itemId,button){
  const sale=Array.isArray(data)?data[0]:data;
  if(!sale?.sold){button.disabled=false;button.textContent=original;$('result').textContent='Сервер не подтвердил продажу.';return}
  $('result').textContent='ПРОДАНО: '+sale.item_name+' · +'+Number(sale.sold_price).toLocaleString('ru-RU')+' 🪙';
- $('balance').textContent=Number(sale.new_balance).toLocaleString('ru-RU');await refresh();
+ $('balance').textContent=money(sale.new_balance);await refresh();
 }
 $('leaderboardRefresh').addEventListener('click',loadLeaderboard);
 loadLeaderboard();
@@ -944,7 +956,7 @@ async function refresh(){
  await loadDailyTasks();
  await loadLevelRewards();
  const [profile,inv,history,profileStats]=await Promise.all([
-  supabase.from('profiles').select('balance').eq('id',user.id).single(),
+  supabase.from('profiles').select('balance,currency').eq('id',user.id).single(),
   supabase.from('inventory').select('id,item_name,item_icon,case_name,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(40),
   supabase.from('opening_history').select('id,item_name,item_icon,price_paid,created_at,cases(name)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100),
   supabase.rpc('berlin_profile_stats')
@@ -953,7 +965,7 @@ async function refresh(){
  if(profileStats.error){console.error('Profile stats:',profileStats.error);$('profileOpenings').textContent='—';$('profileSpent').textContent='—';$('profileItems').textContent='—';$('profileValue').textContent='—';$('profileLevel').textContent='—';$('profileXp').textContent='—';$('xpProgress').classList.remove('visible')}
  else{$('profileOpenings').textContent=Number(stats?.total_openings||0).toLocaleString('ru-RU');$('profileSpent').textContent=Number(stats?.total_spent||0).toLocaleString('ru-RU')+' 🪙';$('profileItems').textContent=Number(stats?.inventory_count||0).toLocaleString('ru-RU');$('profileValue').textContent=Number(stats?.inventory_value||0).toLocaleString('ru-RU')+' 🪙';const playerLevel=Number(stats?.level||1);$('profileLevel').textContent=playerLevel.toLocaleString('ru-RU');$('profileXp').textContent=Number(stats?.xp||0).toLocaleString('ru-RU')+' XP';const rank=playerLevel>=10?{name:'ЛЕГЕНДА BERLIN',tier:'legend'}:playerLevel>=5?{name:'ОПЫТНЫЙ ИГРОК',tier:'gold'}:playerLevel>=3?{name:'ОХОТНИК ЗА ДРОПАМИ',tier:'silver'}:playerLevel>=2?{name:'НОВИЧОК BERLIN',tier:'bronze'}:{name:'НОВИЧОК',tier:'recruit'};const avatar=$('accountAvatar');avatar.classList.remove('frame-bronze','frame-silver','frame-gold','frame-legend');if(rank.tier!=='recruit')avatar.classList.add('frame-'+rank.tier);const rankBadge=$('profileRankBadge');rankBadge.className='rank-badge rank-'+rank.tier;rankBadge.textContent='◆ '+rank.name;const levelXp=Number(stats?.level_xp||0),nextXp=Math.max(1,Number(stats?.next_level_xp||100));$('xpProgress').classList.add('visible');$('xpProgressLabel').textContent='До уровня '+(Number(stats?.level||1)+1);$('xpProgressValue').textContent=levelXp.toLocaleString('ru-RU')+' / '+nextXp.toLocaleString('ru-RU')+' XP';$('xpProgressFill').style.width=Math.min(100,levelXp/nextXp*100)+'%'}
  if(profile.error){$('balance').textContent='ошибка';$('result').textContent='Профиль не найден. Проверь, что SQL trigger создан: '+profile.error.message}
- else $('balance').textContent=Number(profile.data.balance).toLocaleString('ru-RU');
+ else {selectedCurrency=profile.data.currency||'EUR';$('currencySelect').value=selectedCurrency;$('balance').textContent=money(profile.data.balance)}
  if(inv.error){$('inventoryGrid').innerHTML='<div class="muted">Ошибка инвентаря: '+inv.error.message+'</div>'}
  else $('inventoryGrid').innerHTML=inv.data?.length?inv.data.map(x=>{const sourceCase=cases.find(k=>k.name===x.case_name);const sellValue=sourceCase?Math.max(1,Math.floor(Number(sourceCase.price)*.35)):0;return '<div class="inv rarity-card" style="'+rarityStyle(x.item_name)+'"><div>'+skinArt(x.item_name,x.item_icon)+'</div><strong>'+safeText(x.item_name)+'</strong>'+rarityTag(x.item_name)+'<small>'+safeText(x.case_name)+'</small><span class="inv-value">Продажа: +'+sellValue.toLocaleString('ru-RU')+' 🪙</span><button class="btn ghost inv-sell" type="button" data-sell-id="'+safeText(x.id)+'" '+(sellValue?'':'disabled')+'>ПРОДАТЬ</button><button class="btn ghost inv-upgrade" type="button" data-upgrade-id="'+safeText(x.id)+'" data-upgrade-name="'+safeText(x.item_name)+'" data-upgrade-case="'+safeText(x.case_name)+'">АПГРЕЙД</button><button class="btn ghost inv-contract" type="button" data-contract-id="'+safeText(x.id)+'">В КОНТРАКТ</button><button class="btn ghost inv-market" type="button" data-market-list-id="'+safeText(x.id)+'">НА РЫНОК</button></div>'}).join(''):'<div class="muted">Пока пусто. Открой первый кейс.</div>';
  document.querySelectorAll('[data-sell-id]').forEach(button=>button.onclick=()=>sellInventoryItem(button.dataset.sellId,button));
