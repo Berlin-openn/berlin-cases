@@ -520,10 +520,55 @@ main{max-width:1320px;padding-top:24px}
 .personal-tab-pane[hidden]{display:none!important}.personal-tab-pane{min-width:0}
 .personal-tab-pane #inventory{scroll-margin-top:100px}
 @media(max-width:600px){.main-tab-nav{gap:6px;padding:6px;margin-bottom:16px}.main-tab{padding:12px 8px;font-size:11px}}
+
+/* BERLIN clean interface pass */
+header{height:68px;padding:0 max(calc((100vw - 1160px)/2),22px);box-shadow:0 5px 22px #0005}
+header nav{display:none!important}
+header .right{gap:9px}
+header .balance{padding:8px 12px;background:#17131e;border-color:#3c304c;color:#eee6fa}
+header .currency-select{background:#17131e;border-color:#3c304c}
+main{max-width:1160px;padding-top:26px}
+.main-tab-nav{display:flex;gap:6px;margin:0 0 25px;padding:5px;border:1px solid #30253d;border-radius:11px;background:#100e14;box-shadow:none}
+.main-tab{border:0;background:transparent;padding:11px 13px;color:#a89bb8;box-shadow:none!important;font-size:11px}
+.main-tab.active{background:#633a91;border:0}
+.section-head{margin:27px 0 13px}
+.section-head h2{font-size:22px}
+.case-tools{margin-bottom:12px}
+.case-search{background:#121016;border-color:#30283b;padding:10px 13px}
+.cases{gap:12px}
+.case{padding:13px;border-color:#292431;background:linear-gradient(155deg,#19151f,#111015);box-shadow:none}
+.case:hover{transform:translateY(-3px);border-color:#76509a;box-shadow:0 10px 25px #0005}
+.case .emoji{height:145px}
+.drop-preview,.opening{display:none}
+.drop-preview.visible,.opening.visible{display:block}
+.drop-preview{margin-top:20px;padding:18px;border-color:#30253d;background:#121016;box-shadow:none}
+.drop-head{margin-bottom:12px}
+.drop-head p{margin-top:3px}
+.drop-grid{gap:8px}
+.drop-item{padding:10px 8px;background:#17131d}
+.opening{margin-top:16px;padding:18px;border-color:#30253d;background:#121016;box-shadow:none}
+.roulette-wrap{margin:16px 0 12px}
+.personal-tab-pane .section-head{margin-top:20px}
+@media(max-width:700px){
+ header{height:62px;padding:0 12px}
+ .logo{font-size:16px}
+ header .right{gap:5px}
+ header .currency-select{max-width:66px;padding:7px 3px;font-size:10px}
+ header .balance{font-size:10px;padding:7px 8px}
+ header #authBtn{font-size:10px;padding:8px 9px}
+ main{padding:16px 12px 45px}
+ .main-tab-nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none;white-space:nowrap;margin-bottom:20px}
+ .main-tab-nav::-webkit-scrollbar{display:none}
+ .main-tab{flex:0 0 auto;padding:10px 12px;font-size:10px}
+ .section-head{margin:22px 0 11px}
+ .case .emoji{height:118px}
+ .drop-preview{padding:13px}
+ .opening{padding:13px}
+}
 </style>
 </head>
 <body>
-<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases" data-main-tab="home">Кейсы</a><a href="#opening">Открытие</a><a href="#extrasPane" data-main-tab="extras">Ещё</a><a href="#personalPane" data-main-tab="personal">Личный кабинет</a><a href="#inventoryPane" data-main-tab="inventory">Инвентарь</a><a href="#rewardsPane" data-main-tab="rewards">Награды</a></nav><div class="right"><select id="currencySelect" aria-label="Валюта баланса" class="currency-select"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="RUB">₽ RUB</option><option value="GBP">£ GBP</option></select><div class="balance"><span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
+<header><div class="logo">BERLIN <b>CASES</b></div><div class="right"><select id="currencySelect" aria-label="Валюта баланса" class="currency-select"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="RUB">₽ RUB</option><option value="GBP">£ GBP</option></select><div class="balance"><span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
 <main>
 <div class="main-tab-nav" role="tablist" aria-label="Разделы аккаунта">
  <button class="main-tab active" type="button" role="tab" aria-selected="true" data-main-tab="home">📦 Кейсы</button>
@@ -550,10 +595,10 @@ main{max-width:1320px;padding-top:24px}
 <section class="daily-bonus" id="dailyBonus"><div class="bonus-copy"><strong>🎁 Ежедневный бонус BERLIN</strong><small>Забирай 100 виртуальных монет каждые 24 часа.</small></div><div class="bonus-action"><span class="bonus-status" id="bonusStatus">Проверяем бонус…</span><button class="btn" id="claimBonus" type="button" disabled>ЗАБРАТЬ 100 🪙</button></div></section>
 <section class="daily-tasks" id="dailyTasks"><div class="tasks-heading"><div><div class="eyebrow">BERLIN DAILY CHALLENGE</div><h2>Ежедневные задания</h2><p>Выполняй задания, забирай монеты. Прогресс обновляется после каждого открытия.</p></div><span class="tasks-reset" id="tasksReset">Обновление каждый день</span></div><div class="tasks-grid" id="tasksGrid"><div class="tasks-loading">Загружаем задания…</div></div></section>
 </section>
-<div class="section-head" id="cases"><div><h2>Выбери кейс</h2><span>Четыре коллекции · виртуальные монеты</span></div><span>BERLIN DROP / 002</span></div>
+<div class="section-head" id="cases"><div><h2>Выбери кейс</h2><span>Выбери коллекцию</span></div></div>
 <div class="case-tools"><input id="caseSearch" class="case-search" type="search" placeholder="Найти кейс…" aria-label="Поиск кейсов"><span class="case-count" id="caseCount">ЗАГРУЗКА…</span></div><section class="cases" id="caseGrid"></section>
-<section class="drop-preview" id="dropPreview"><div class="drop-head"><div><div class="eyebrow">СОДЕРЖИМОЕ КЕЙСА</div><h2 id="dropTitle">Предметы внутри</h2><p>Список предметов и рассчитанные шансы по весам из базы данных.</p></div><div class="drop-total" id="dropTotal">0 ПРЕДМЕТОВ</div></div><div class="drop-grid" id="dropGrid"><div class="drop-empty">Выбери кейс, чтобы увидеть его содержимое.</div></div></section>
-<section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Результат выбирается базой данных и сохраняется в аккаунте.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button class="btn ghost" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК: ВКЛ</button><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></div></section>
+<section class="drop-preview" id="dropPreview"><div class="drop-head"><div><div class="eyebrow">СОДЕРЖИМОЕ КЕЙСА</div><h2 id="dropTitle">Предметы внутри</h2><p>Содержимое и шансы выпадения.</p></div><div class="drop-total" id="dropTotal">0 ПРЕДМЕТОВ</div></div><div class="drop-grid" id="dropGrid"><div class="drop-empty">Выбери кейс, чтобы увидеть его содержимое.</div></div></section>
+<section class="opening" id="opening"><div><h2 id="openingTitle">Открытие кейса</h2><p>Испытай удачу.</p></div><div class="roulette-wrap"><div class="pointer"></div><div class="roulette" id="roulette"></div></div><div class="controls"><div class="result" id="result">Подключаем BERLIN CASES…</div><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button class="btn ghost" id="soundToggle" type="button" aria-pressed="true">🔊 ЗВУК: ВКЛ</button><button class="btn" id="openBtn" disabled>ОТКРЫТЬ КЕЙС</button></div></div></section>
 
 
 <section class="personal-tab-pane" id="inventoryPane" data-main-pane="inventory" hidden>
@@ -815,7 +860,7 @@ function renderDropPreview(c){
  }).join('')
 }
 $('caseSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('ru');let visible=0;document.querySelectorAll('.case').forEach(el=>{const show=el.textContent.toLocaleLowerCase('ru').includes(q);el.classList.toggle('hidden',!show);if(show)visible++});$('caseCount').textContent=visible+' ИЗ '+cases.length+' КЕЙСОВ'});
-function selectCase(id){selected=cases.find(c=>String(c.id)===String(id))||null;if(!selected)return;document.querySelectorAll('.case').forEach(el=>el.classList.toggle('selected',el.dataset.id===String(id)));$('openingTitle').textContent=selected.name;$('result').classList.remove('win');$('result').textContent='Кейс выбран. Удачи с дропом.';makeRoulette(selected.case_items);renderDropPreview(selected);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА '+money(selected.price)}
+function selectCase(id){selected=cases.find(c=>String(c.id)===String(id))||null;if(!selected)return;$('dropPreview').classList.add('visible');$('opening').classList.add('visible');document.querySelectorAll('.case').forEach(el=>el.classList.toggle('selected',el.dataset.id===String(id)));$('openingTitle').textContent=selected.name;$('result').classList.remove('win');$('result').textContent='Кейс выбран. Удачи с дропом.';makeRoulette(selected.case_items);renderDropPreview(selected);$('openBtn').disabled=!user||busy;$('openBtn').textContent='ОТКРЫТЬ ЗА '+money(selected.price)}
 let bonusNextAt=null,bonusClock=null;
 function updateBonusCountdown(){
  const btn=$('claimBonus'),status=$('bonusStatus');
