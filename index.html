@@ -108,6 +108,24 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .roulette-wrap.rare-drop{box-shadow:0 0 0 1px var(--win-rarity),0 0 42px color-mix(in srgb,var(--win-rarity) 25%,transparent)}
 @media(prefers-reduced-motion:reduce){#result.rare-win{animation:none}}
 
+/* BERLIN KNIFE COLLECTION */
+.knife-collection{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.knife-card{--knife-rarity:#d8b15a;position:relative;overflow:hidden;isolation:isolate;min-width:0;padding:14px;border:1px solid color-mix(in srgb,var(--knife-rarity) 55%,#242428);border-radius:13px;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--knife-rarity) 19%,transparent),transparent 65%),linear-gradient(145deg,#211c20,#101012 75%);box-shadow:inset 0 0 0 1px #ffffff08,0 12px 28px #0005,0 0 18px color-mix(in srgb,var(--knife-rarity) 10%,transparent);transition:transform .25s,border-color .25s,box-shadow .25s}
+.knife-card:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px #ffffff12,0 18px 34px #0008,0 0 25px color-mix(in srgb,var(--knife-rarity) 20%,transparent)}
+.knife-card:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:linear-gradient(115deg,transparent 15%,color-mix(in srgb,var(--knife-rarity) 12%,transparent) 48%,transparent 75%);transform:translateX(-110%);animation:knifeShimmer 5s ease-in-out infinite}
+.knife-card-art{height:105px;display:grid;place-items:center;position:relative}.knife-card-art .cs2-art{max-height:96px;max-width:100%}
+.knife-card h3{margin:5px 0 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.knife-card small{display:block;color:#a6a0a2;font-size:10px}
+.knife-chip{display:inline-flex;margin-top:8px;padding:4px 7px;border-radius:5px;border:1px solid color-mix(in srgb,var(--knife-rarity) 55%,transparent);background:color-mix(in srgb,var(--knife-rarity) 15%,#101012);color:var(--knife-rarity);font-size:9px;font-weight:950;letter-spacing:.08em}
+.knife-chance{float:right;margin-top:10px;color:#ddd;font-size:10px;font-weight:900}
+@keyframes knifeShimmer{0%,55%{transform:translateX(-110%)}75%,100%{transform:translateX(110%)}}
+.roulette-wrap.knife-drop{border-color:#f5d477;box-shadow:0 0 0 1px #f5d47788,0 0 28px #f5d47755,0 0 70px #ed102b30;animation:knifeDropPulse 1.4s ease-in-out infinite alternate}
+.roulette-wrap.knife-drop:after{content:"★ BERLIN LEGENDARY DROP ★";position:absolute;z-index:3;left:50%;top:7px;transform:translateX(-50%);white-space:nowrap;color:#ffe9a6;font-size:10px;font-weight:1000;letter-spacing:.16em;text-shadow:0 0 16px #f5d477}
+#result.knife-win{color:#ffe8a0!important;font-size:18px!important;letter-spacing:.04em;text-shadow:0 0 12px #f5d477,0 0 35px #ffae00!important;animation:knifeReveal .9s cubic-bezier(.16,1,.3,1)}
+@keyframes knifeDropPulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+@keyframes knifeReveal{0%{opacity:0;transform:scale(.7) rotate(-2deg);filter:blur(8px)}65%{opacity:1;transform:scale(1.13);filter:blur(0)}100%{transform:scale(1)}}
+@media(max-width:850px){.knife-collection{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.knife-collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.knife-card{padding:10px}.knife-card-art{height:82px}.knife-card-art .cs2-art{max-height:76px}}
 /* BERLIN promo codes and live drops */
 .promo-panel{padding:18px;border:1px solid #63303a;border-radius:14px;background:linear-gradient(120deg,#211014,#121214 72%);display:grid;grid-template-columns:1fr minmax(280px,1fr);gap:12px;align-items:center}
 .promo-copy strong{display:block;font-size:14px}.promo-copy small{color:#aaa;font-size:11px}
@@ -443,6 +461,8 @@ header{height:70px}
 <div class="section-head" id="market"><div><h2>BERLIN MARKET</h2><span>Покупай и продавай предметы между игроками за монеты</span></div><span id="marketCount">0 ЛОТОВ</span></div>
 <section class="market-tools"><button class="btn ghost" id="marketRefresh" type="button">ОБНОВИТЬ МАГАЗИН</button><span>Комиссия 10% · Продавец получает 90% цены</span></section>
 <section class="market-grid" id="marketGrid"><div class="muted">Загрузка магазина…</div></section>
+<div class="section-head" id="berlin-collection"><div><h2>BERLIN KNIFE COLLECTION</h2><span>Эксклюзивные ножи и перчатки · редкие дропы</span></div><span id="knifeCount">0 ПРЕДМЕТОВ</span></div>
+<section class="knife-collection" id="knifeCollection"><div class="muted">Загружаем коллекцию…</div></section>
 <div class="section-head" id="promo"><div><h2>BERLIN PROMO</h2><span>Введи промокод и забери монеты на баланс</span></div><span>БОНУСЫ</span></div>
 <section class="promo-panel"><div class="promo-copy"><strong>🎟️ Есть промокод?</strong><small>Один код можно активировать только один раз на аккаунт.</small></div><div class="promo-form"><input id="promoInput" maxlength="40" autocomplete="off" placeholder="ВВЕДИ ПРОМОКОД"><button class="btn" id="promoRedeem" type="button">АКТИВИРОВАТЬ</button></div><div class="promo-status" id="promoStatus" aria-live="polite"></div></section>
 <div class="section-head" id="live"><div><h2>LIVE DROP</h2><span>Последние выпадения игроков BERLIN CASES · автообновление</span></div><button class="btn ghost" id="liveRefresh" type="button">ОБНОВИТЬ</button></div>
@@ -483,6 +503,19 @@ function skinRarity(name){
  const rarity=skin?.rarity;
  const color=rarity?.color||'#8c929c';
  return {color,label:rarity?.name||'Редкость не определена',id:rarity?.id||''};
+}
+function isBerlinSpecial(name){
+ const n=String(name||'').toLowerCase();
+ return n.includes('★')||n.includes('knife')||n.includes('gloves')||n.includes('wraps');
+}
+function renderKnifeCollection(){
+ const items=cases.flatMap(c=>(c.case_items||[]).filter(x=>isBerlinSpecial(x.name)).map(x=>({...x,caseName:c.name,casePrice:Number(c.price),caseTotal:(c.case_items||[]).reduce((sum,i)=>sum+Number(i.weight||0),0)})));
+ $('knifeCount').textContent=items.length+' ПРЕДМЕТОВ';
+ $('knifeCollection').innerHTML=items.length?items.map(x=>{
+  const chance=x.caseTotal>0?Number(x.weight||0)/x.caseTotal*100:0;
+  const r=skinRarity(x.name);
+  return '<article class="knife-card" style="--knife-rarity:'+r.color+'"><div class="knife-card-art">'+skinArt(x.name,x.icon)+'</div><h3>'+safeText(x.name)+'</h3><small>'+safeText(x.caseName)+'</small><span class="knife-chip">BERLIN SPECIAL</span><span class="knife-chance">'+chance.toFixed(2)+'%</span></article>';
+ }).join(''):'<div class="muted">Специальные предметы пока не добавлены.</div>';
 }
 function rarityStyle(name){return '--rarity:'+skinRarity(name).color}
 function rarityTag(name){const r=skinRarity(name);return '<span class="rarity-tag" style="--rarity:'+r.color+'">'+safeText(r.label)+'</span>'}
@@ -596,6 +629,7 @@ async function loadCases(){
  const {data,error}=await supabase.from('cases').select('id,name,price,icon,description,sort_order,case_items(id,case_id,name,icon,weight)').eq('active',true).order('sort_order');
  if(error){$('caseGrid').innerHTML='<p class="muted">Ошибка загрузки кейсов: '+error.message+'</p>';$('result').textContent='Проверь SQL-схему и политики доступа.';return}
  cases=data||[];
+ renderKnifeCollection();
  $('caseGrid').innerHTML=cases.map(c=>{
   const featured=(c.case_items||[]).slice().sort((a,b)=>Number(a.weight||0)-Number(b.weight||0))[0];
   const art=featured?skinArt(featured.name,featured.icon,'case-featured-skin'):caseCover(c.name);
@@ -905,7 +939,7 @@ async function refresh(){
 }
 $('openBtn').onclick=async()=>{
  if(!user){showAuth();return}if(!selected||busy)return;
- $('result').classList.remove('rare-win');$('roulette').parentElement.classList.remove('rare-drop');
+ $('result').classList.remove('rare-win','knife-win');$('roulette').parentElement.classList.remove('rare-drop','knife-drop');
  busy=true;$('openBtn').disabled=true;$('opening').classList.add('is-spinning');$('result').classList.remove('win');$('result').textContent='Сервер выбирает предмет…';rouletteSound();
  const pool=selected.case_items;makeRoulette(pool);
  const {data,error}=await supabase.rpc('open_case',{p_case_id:selected.id});
@@ -918,7 +952,7 @@ $('openBtn').onclick=async()=>{
  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
   $('roulette').style.transform=`translateX(${center-itemCenter}px)`;
  },50)));
- setTimeout(async()=>{$('opening').classList.remove('is-spinning');const winRarity=skinRarity(outcome.item_name);$('result').textContent='ВЫПАЛО: '+outcome.item_name+' · '+winRarity.label;$('result').style.setProperty('--win-rarity',winRarity.color);$('result').classList.add('win');if(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary')){$('result').classList.add('rare-win');$('roulette').parentElement.classList.add('rare-drop');$('roulette').parentElement.style.setProperty('--win-rarity',winRarity.color)}revealSound(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary'));busy=false;await refresh()},6800);
+ setTimeout(async()=>{$('opening').classList.remove('is-spinning');const winRarity=skinRarity(outcome.item_name);$('result').textContent='ВЫПАЛО: '+outcome.item_name+' · '+winRarity.label;$('result').style.setProperty('--win-rarity',winRarity.color);$('result').classList.add('win');const specialDrop=isBerlinSpecial(outcome.item_name);if(winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary')){$('result').classList.add('rare-win');$('roulette').parentElement.classList.add('rare-drop');$('roulette').parentElement.style.setProperty('--win-rarity',winRarity.color)}if(specialDrop){$('result').classList.add('knife-win');$('roulette').parentElement.classList.add('knife-drop')}revealSound(specialDrop||winRarity.id.includes('ancient')||winRarity.id.includes('covert')||winRarity.id.includes('extraordinary'));busy=false;await refresh()},6800);
 };
 async function finishSteamLogin(){
  const url=new URL(window.location.href);
