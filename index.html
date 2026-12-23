@@ -441,10 +441,68 @@ main{max-width:1240px;padding-top:34px}
 @media(max-width:850px){main{padding-top:25px}.hero{padding:36px 30px}.cases{gap:13px}.case .emoji{height:150px}}
 @media(max-width:600px){header{height:68px}.logo{font-size:16px}.hero{padding:26px 21px;border-radius:16px}.hero h1{font-size:39px}.section-head{margin-top:35px}.section-head h2{font-size:22px}.cases{gap:10px}.case{padding:10px}.case .emoji{height:126px}.opening,.drop-preview{border-radius:14px}.inv{padding:10px}.balance{border-radius:9px}}
 
+
+/* BERLIN PURPLE DROP — GGDrop-inspired information hierarchy, original styling */
+:root{--accent:#9b5cff;--accent2:#6024c7;--glow:#9b5cff38;--line:#343044}
+body{background:radial-gradient(ellipse at 50% -18%,#35145f 0,transparent 42%),linear-gradient(180deg,#09080d,#09080e 62%,#10091a);background-attachment:fixed}
+body:before{opacity:.12;background-image:linear-gradient(#a879ff0b 1px,transparent 1px),linear-gradient(90deg,#a879ff0b 1px,transparent 1px)}
+header{height:74px;background:#0d0b13f5;border-bottom:1px solid #8e5be52a;box-shadow:0 8px 30px #0009}
+.logo b{color:#b58aff;text-shadow:0 0 24px #9b5cff99}
+nav{gap:19px;font-size:11px}nav a:hover{color:#c6a6ff}nav a:after{background:#a56cff}
+.right{gap:9px}.balance{background:#191323;border-color:#5a4379;color:#e8dcff}
+.currency-select{background:#191323;border-color:#5a4379}
+.btn{border-color:#b38aff;background:linear-gradient(135deg,#a66cff,#6b35c9 82%);box-shadow:0 7px 22px #793de344,inset 0 1px #ffffff38}
+.btn:hover{box-shadow:0 12px 28px #793de366,inset 0 1px #ffffff55}
+.ghost{background:linear-gradient(145deg,#211a2d,#17131f);border-color:#514064}
+.ghost:hover{background:#2b203c;border-color:#a56cff}
+main{max-width:1320px;padding-top:24px}
+.hero{min-height:270px;border-radius:13px;border:1px solid #7146a566;background:radial-gradient(circle at 78% 45%,#783acb55,transparent 30%),linear-gradient(105deg,#1b1229,#111018 58%,#211333);box-shadow:0 20px 55px #0009,inset 0 1px #ffffff12}
+.hero:after{background:#9b5cff22}.eyebrow{color:#bd9aff}.hero h1 span{color:#b58aff!important;text-shadow:0 0 30px #9b5cff55}
+.section-head{margin:31px 0 14px}.section-head h2{font-size:23px}
+.cases{gap:13px}.case{border-radius:11px;border-color:#30283d;background:linear-gradient(155deg,#211b2c,#121018 78%);padding:12px}
+.case:before{background:radial-gradient(circle at 50% 0,#9b5cff18,transparent 60%)}
+.case:hover{border-color:#9560d8;box-shadow:0 15px 35px #0009,0 0 24px #9b5cff1b}
+.case.selected{border-color:#b58aff;box-shadow:0 0 0 1px #b58aff55,0 14px 36px #0009,0 0 28px #9b5cff22}
+.case.selected:after{background:#8548d8}
+.case .emoji{background:radial-gradient(ellipse at 50% 70%,#9b5cff30,transparent 60%),linear-gradient(180deg,#1b1626,#100e15)}
+.price,.drop-total{color:#c09aff}
+.case-search{background:#17131f;border-color:#45365a}.case-search:focus{border-color:#a879ff;box-shadow:0 0 0 3px #9b5cff22}
+.opening,.drop-preview,.leaderboard{border-color:#3e3152;border-radius:13px;background:linear-gradient(145deg,#1e1928,#100e16);box-shadow:0 16px 42px #0007}
+.roulette-wrap{border-color:#6b4a91;border-radius:9px;background:linear-gradient(90deg,#28183d,#14111c 50%,#28183d)}
+.pointer{background:#c19aff;box-shadow:0 0 15px #b58aff}
+.pointer:before{border-top-color:#c19aff}.pointer:after{border-bottom-color:#c19aff}
+.item{border-color:#514064;background:linear-gradient(160deg,#292236,#17131f)}
+.roulette-wrap:before{background:linear-gradient(90deg,#09080d 0,transparent 13%,transparent 87%,#09080d 100%)}
+.account-panel,.daily-bonus,.skin-donate-panel,.promo-panel,.daily-tasks,.level-rewards,.profile-stats,.xp-progress{border-color:#514064;background-color:#17121f}
+.account-panel{background:linear-gradient(110deg,#251a35,#13101a 70%)}
+.daily-bonus{background:radial-gradient(circle at 8% 50%,#9b5cff35,transparent 42%),linear-gradient(110deg,#281a3b,#14101c 72%)}
+.account-avatar{background:linear-gradient(145deg,#b58aff,#5422a1);box-shadow:0 5px 18px #9b5cff55}
+.account-meta b,.steam-profile-link{color:#c09aff}
+.inv,.history-row,.drop-item,.knife-card,.market-card{background:linear-gradient(150deg,#211b2c,#121018);border-color:#3b304a}
+.inv:hover,.history-row:hover{border-color:#8f61c7}
+.inv-value,.history-cost{color:#c09aff}
+.leaderboard-table th{color:#a18cb8;border-bottom-color:#493958}
+.leaderboard-table td{border-bottom-color:#30243c}
+.skin-donate-panel{background:radial-gradient(ellipse at 5% 0%,#9b5cff2b,transparent 58%),linear-gradient(135deg,#21182e,#111018)}
+.drop-item{background:linear-gradient(160deg,#251e32,#15111d)}
+.rarity-tag{filter:saturate(.9)}
+#result.win{color:#d0b4ff;text-shadow:0 0 20px #9b5cff55}
+#result.rare-win{color:var(--win-rarity,#d0b4ff)}
+.opening.is-spinning{border-color:#9b5cff;box-shadow:0 0 0 1px #9b5cff33,0 20px 60px #0008,0 0 55px #9b5cff22}
+.opening.is-spinning .roulette-wrap{background:linear-gradient(90deg,#28183d,#191323 50%,#28183d)}
+@keyframes pulse{to{filter:brightness(1.7);box-shadow:0 0 22px #b58aff}}
+#live{margin-top:5px}
+.live-grid{display:flex;gap:10px;overflow-x:auto;padding:3px 1px 12px;scrollbar-width:thin;scrollbar-color:#7045a0 #17121f}
+.live-grid>*{flex:0 0 190px}
+.live-grid .live-drop,.live-grid .live-item{border-color:#514064;background:linear-gradient(150deg,#211a2d,#121018)}
+@media(max-width:1050px){nav{gap:12px}nav a{font-size:10px}}
+@media(max-width:750px){header{height:auto;min-height:66px;flex-wrap:wrap;padding:9px 13px}.right{margin-left:auto}nav{order:3;width:100%;overflow-x:auto;display:flex;gap:18px;padding:3px 0 5px;scrollbar-width:none}nav a{white-space:nowrap}.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{min-height:62px}.logo{font-size:16px}.right{gap:6px}.balance{font-size:10px;padding:7px 8px}.currency-select{font-size:10px;padding:7px 4px;max-width:75px}nav{gap:16px}nav a{font-size:9px}main{padding-top:16px}.hero{min-height:220px;padding:24px 19px}.hero h1{font-size:36px}.section-head{margin-top:27px}.live-grid>*{flex-basis:160px}}
+
 </style>
 </head>
 <body>
-<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#opening">Открытие</a><a href="#inventory">Инвентарь</a><a href="#market">Магазин</a><a href="#history">История</a></nav><div class="right"><select id="currencySelect" aria-label="Валюта баланса" class="currency-select"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="RUB">₽ RUB</option><option value="GBP">£ GBP</option></select><div class="balance"><span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
+<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#dailyBonus">Бонусы</a><a href="#opening">Открытие</a><a href="#upgradePanel">Апгрейд</a><a href="#contractPanel">Контракты</a><a href="#market">Рынок</a><a href="#inventory">Инвентарь</a></nav><div class="right"><select id="currencySelect" aria-label="Валюта баланса" class="currency-select"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="RUB">₽ RUB</option><option value="GBP">£ GBP</option></select><div class="balance"><span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
 <main>
 <section class="account-panel" id="accountPanel"><div class="account-main"><img class="account-avatar" id="accountAvatar" alt="Аватар профиля" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><div class="account-copy"><strong id="accountEmail">Аккаунт BERLIN</strong><span class="rank-badge rank-recruit" id="profileRankBadge">◆ НОВИЧОК</span><div class="account-details"><small id="accountSteamId">Профиль игрока · BERLIN CASES</small><a class="steam-profile-link" id="steamProfileLink" target="_blank" rel="noopener noreferrer" hidden>ОТКРЫТЬ ПРОФИЛЬ STEAM ↗</a></div></div></div><div class="account-meta"><b id="accountState">ONLINE</b>ЛИЧНЫЙ КАБИНЕТ</div></section>
 <section class="profile-stats" id="profileStats" aria-label="Статистика профиля">
@@ -461,6 +519,8 @@ main{max-width:1240px;padding-top:34px}
 <section class="daily-tasks" id="dailyTasks"><div class="tasks-heading"><div><div class="eyebrow">BERLIN DAILY CHALLENGE</div><h2>Ежедневные задания</h2><p>Выполняй задания, забирай монеты. Прогресс обновляется после каждого открытия.</p></div><span class="tasks-reset" id="tasksReset">Обновление каждый день</span></div><div class="tasks-grid" id="tasksGrid"><div class="tasks-loading">Загружаем задания…</div></div></section>
 <section class="leaderboard" id="leaderboard"><div class="leaderboard-head"><div><div class="eyebrow">BERLIN COMPETITIVE</div><h2>Топ игроков</h2><p>Рейтинг сообщества по накопленному BERLIN XP.</p></div><button class="btn ghost leaderboard-refresh" id="leaderboardRefresh" type="button">↻ ОБНОВИТЬ</button></div><div class="leaderboard-table-wrap"><table class="leaderboard-table"><thead><tr><th>МЕСТО</th><th>ИГРОК</th><th>УРОВЕНЬ</th><th>ОТКРЫТИЯ</th><th>BERLIN XP</th></tr></thead><tbody id="leaderboardRows"><tr><td colspan="5" class="leaderboard-empty">Загружаем рейтинг…</td></tr></tbody></table></div><div class="leaderboard-foot" id="leaderboardFoot">ТОП-50 BERLIN CASES</div></section>
 
+<div class="section-head" id="live"><div><h2>LIVE DROP</h2><span>Последние выпадения игроков BERLIN CASES · автообновление</span></div><button class="btn ghost" id="liveRefresh" type="button">ОБНОВИТЬ</button></div>
+<section class="live-grid" id="liveGrid"><div class="muted">Загружаем последние выпадения…</div></section>
 <section class="hero"><div><div class="eyebrow">НОВЫЙ УРОВЕНЬ ОТКРЫТИЙ</div><h1>ТВОЙ ДРОП.<br><span>ТВОЙ МОМЕНТ.</span></h1><p>Открывай кейсы, собирай коллекцию и лови редкие предметы CS2.</p><div class="hero-actions"><a class="btn" href="#cases" style="text-decoration:none">ВЫБРАТЬ КЕЙС</a><a class="btn ghost" href="#opening" style="text-decoration:none">КАК ЭТО РАБОТАЕТ</a></div></div><div class="hero-art">🎁</div></section>
 <div class="section-head" id="cases"><div><h2>Выбери кейс</h2><span>Четыре коллекции · виртуальные монеты</span></div><span>BERLIN DROP / 002</span></div>
 <div class="case-tools"><input id="caseSearch" class="case-search" type="search" placeholder="Найти кейс…" aria-label="Поиск кейсов"><span class="case-count" id="caseCount">ЗАГРУЗКА…</span></div><section class="cases" id="caseGrid"></section>
@@ -504,8 +564,7 @@ main{max-width:1240px;padding-top:34px}
 <section class="skin-donate-panel"><div class="skin-donate-copy"><strong>🎁 Передай скин — получи монеты</strong><small>Проверяем подключение торгового аккаунта BERLIN BOT. Начисление монет пока отключено до завершения проверки обменов.</small></div><div class="skin-donate-actions"><a class="btn ghost" href="https://steamcommunity.com/tradeoffer/new/?partner=1591635172&amp;token=9t3HGBgj" target="_blank" rel="noopener noreferrer">ОТКРЫТЬ ОБМЕН С BERLIN BOT</a><button class="btn" id="steamDonateCheck" type="button">ПРОВЕРИТЬ STEAM</button></div><div class="skin-donate-status" id="steamDonateStatus" aria-live="polite">Войди в аккаунт BERLIN CASES и проверь связь со Steam.</div></section>
 <div class="section-head" id="promo"><div><h2>BERLIN PROMO</h2><span>Введи промокод и забери монеты на баланс</span></div><span>БОНУСЫ</span></div>
 <section class="promo-panel"><div class="promo-copy"><strong>🎟️ Есть промокод?</strong><small>Один код можно активировать только один раз на аккаунт.</small></div><div class="promo-form"><input id="promoInput" maxlength="40" autocomplete="off" placeholder="ВВЕДИ ПРОМОКОД"><button class="btn" id="promoRedeem" type="button">АКТИВИРОВАТЬ</button></div><div class="promo-status" id="promoStatus" aria-live="polite"></div></section>
-<div class="section-head" id="live"><div><h2>LIVE DROP</h2><span>Последние выпадения игроков BERLIN CASES · автообновление</span></div><button class="btn ghost" id="liveRefresh" type="button">ОБНОВИТЬ</button></div>
-<section class="live-grid" id="liveGrid"><div class="muted">Загружаем последние выпадения…</div></section>
+
 <div class="section-head" id="history"><div><h2>История открытий</h2><span>Все результаты твоих открытий BERLIN CASES</span></div><span id="historyCount">0 ОТКРЫТИЙ</span></div><section class="history-list" id="historyList"><div class="muted">Войди, чтобы увидеть историю.</div></section>
 <div class="note">BERLIN CASES — демонстрационный проект с виртуальными монетами. Нет пополнений, вывода средств или передачи реальных предметов. Не вводи пароль Steam на этом сайте. Steam OpenID можно добавить отдельно через безопасный серверный callback.</div>
 </main>
