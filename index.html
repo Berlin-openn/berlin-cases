@@ -108,6 +108,13 @@ main{max-width:1200px;margin:auto;padding:38px 22px 76px}
 .roulette-wrap.rare-drop{box-shadow:0 0 0 1px var(--win-rarity),0 0 42px color-mix(in srgb,var(--win-rarity) 25%,transparent)}
 @media(prefers-reduced-motion:reduce){#result.rare-win{animation:none}}
 
+/* BERLIN SKIN DONATE */
+.skin-donate-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:17px;border:1px solid #9c243b66;border-radius:13px;background:radial-gradient(ellipse at 5% 0%,#a20d2426,transparent 58%),linear-gradient(135deg,#1b1418,#101012)}
+.skin-donate-copy strong{display:block;font-size:14px}.skin-donate-copy small{display:block;margin-top:6px;max-width:620px;color:#a8a0a2;font-size:11px;line-height:1.55}
+.skin-donate-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.skin-donate-actions .btn{white-space:nowrap;text-decoration:none}
+.skin-donate-status{grid-column:1/-1;padding-top:10px;border-top:1px solid #ffffff12;color:#b8b2b4;font-size:11px}
+.skin-donate-status.success{color:#7fe0a2}.skin-donate-status.error{color:#ff8795}
+@media(max-width:650px){.skin-donate-panel{grid-template-columns:1fr}.skin-donate-actions{justify-content:stretch}.skin-donate-actions .btn{flex:1;text-align:center}}
 /* BERLIN KNIFE COLLECTION */
 .knife-collection{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .knife-card{--knife-rarity:#d8b15a;position:relative;overflow:hidden;isolation:isolate;min-width:0;padding:14px;border:1px solid color-mix(in srgb,var(--knife-rarity) 55%,#242428);border-radius:13px;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--knife-rarity) 19%,transparent),transparent 65%),linear-gradient(145deg,#211c20,#101012 75%);box-shadow:inset 0 0 0 1px #ffffff08,0 12px 28px #0005,0 0 18px color-mix(in srgb,var(--knife-rarity) 10%,transparent);transition:transform .25s,border-color .25s,box-shadow .25s}
@@ -463,6 +470,8 @@ header{height:70px}
 <section class="market-grid" id="marketGrid"><div class="muted">Загрузка магазина…</div></section>
 <div class="section-head" id="berlin-collection"><div><h2>BERLIN KNIFE COLLECTION</h2><span>Эксклюзивные ножи и перчатки · редкие дропы</span></div><span id="knifeCount">0 ПРЕДМЕТОВ</span></div>
 <section class="knife-collection" id="knifeCollection"><div class="muted">Загружаем коллекцию…</div></section>
+<div class="section-head" id="skin-donate"><div><h2>BERLIN SKIN DONATE</h2><span>Пополнение баланса передачей CS2-скинов через Steam</span></div><span>STEAM TRADE</span></div>
+<section class="skin-donate-panel"><div class="skin-donate-copy"><strong>🎁 Передай скин — получи монеты</strong><small>Проверяем подключение торгового аккаунта BERLIN BOT. Начисление монет пока отключено до завершения проверки обменов.</small></div><div class="skin-donate-actions"><a class="btn ghost" href="https://steamcommunity.com/tradeoffer/new/?partner=1591635172&amp;token=9t3HGBgj" target="_blank" rel="noopener noreferrer">ОТКРЫТЬ ОБМЕН С BERLIN BOT</a><button class="btn" id="steamDonateCheck" type="button">ПРОВЕРИТЬ STEAM</button></div><div class="skin-donate-status" id="steamDonateStatus" aria-live="polite">Войди в аккаунт BERLIN CASES и проверь связь со Steam.</div></section>
 <div class="section-head" id="promo"><div><h2>BERLIN PROMO</h2><span>Введи промокод и забери монеты на баланс</span></div><span>БОНУСЫ</span></div>
 <section class="promo-panel"><div class="promo-copy"><strong>🎟️ Есть промокод?</strong><small>Один код можно активировать только один раз на аккаунт.</small></div><div class="promo-form"><input id="promoInput" maxlength="40" autocomplete="off" placeholder="ВВЕДИ ПРОМОКОД"><button class="btn" id="promoRedeem" type="button">АКТИВИРОВАТЬ</button></div><div class="promo-status" id="promoStatus" aria-live="polite"></div></section>
 <div class="section-head" id="live"><div><h2>LIVE DROP</h2><span>Последние выпадения игроков BERLIN CASES · автообновление</span></div><button class="btn ghost" id="liveRefresh" type="button">ОБНОВИТЬ</button></div>
@@ -773,6 +782,23 @@ async function redeemPromo(){
 }
 $('promoRedeem').addEventListener('click',redeemPromo);
 $('promoInput').addEventListener('keydown',e=>{if(e.key==='Enter')redeemPromo()});
+async function checkSteamDonate(){
+ const status=$('steamDonateStatus'),button=$('steamDonateCheck');
+ if(!user){status.textContent='Сначала войди в аккаунт BERLIN CASES.';status.className='skin-donate-status error';return}
+ button.disabled=true;button.textContent='ПРОВЕРЯЕМ…';status.className='skin-donate-status';status.textContent='Подключаемся к Steam API…';
+ try{
+  const {data,error}=await supabase.functions.invoke('steam-donate-status',{body:{}});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.message||'Не удалось проверить Steam.');
+  status.textContent=data.message+' Входящих предложений: '+Number(data.pending_received_offers||0)+'.';
+  status.className='skin-donate-status success';
+ }catch(error){
+  console.error('BERLIN Steam donate check:',error);
+  status.textContent=error?.message||'Ошибка проверки Steam. Попробуй позже.';
+  status.className='skin-donate-status error';
+ }finally{button.disabled=false;button.textContent='ПРОВЕРИТЬ STEAM'}
+}
+$('steamDonateCheck').addEventListener('click',checkSteamDonate);
 async function loadLiveDrops(){
  const {data,error}=await supabase.rpc('berlin_live_drops');
  if(error){$('liveGrid').innerHTML='<div class="muted">Не удалось загрузить LIVE DROP: '+safeText(error.message)+'</div>';return}
