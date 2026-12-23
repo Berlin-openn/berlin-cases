@@ -523,9 +523,10 @@ main{max-width:1320px;padding-top:24px}
 </style>
 </head>
 <body>
-<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases">Кейсы</a><a href="#opening">Открытие</a><a href="#extrasPane" data-main-tab="extras">Ещё</a><a href="#personalPane" data-main-tab="personal">Личный кабинет</a><a href="#inventoryPane" data-main-tab="inventory">Инвентарь</a><a href="#rewardsPane" data-main-tab="rewards">Награды</a></nav><div class="right"><select id="currencySelect" aria-label="Валюта баланса" class="currency-select"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="RUB">₽ RUB</option><option value="GBP">£ GBP</option></select><div class="balance"><span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
+<header><div class="logo">BERLIN <b>CASES</b></div><nav><a href="#cases" data-main-tab="home">Кейсы</a><a href="#opening">Открытие</a><a href="#extrasPane" data-main-tab="extras">Ещё</a><a href="#personalPane" data-main-tab="personal">Личный кабинет</a><a href="#inventoryPane" data-main-tab="inventory">Инвентарь</a><a href="#rewardsPane" data-main-tab="rewards">Награды</a></nav><div class="right"><select id="currencySelect" aria-label="Валюта баланса" class="currency-select"><option value="EUR">€ EUR</option><option value="USD">$ USD</option><option value="RUB">₽ RUB</option><option value="GBP">£ GBP</option></select><div class="balance"><span id="balance">—</span></div><button class="btn ghost" id="authBtn">Войти</button></div></header>
 <main>
 <div class="main-tab-nav" role="tablist" aria-label="Разделы аккаунта">
+ <button class="main-tab active" type="button" role="tab" aria-selected="true" data-main-tab="home">📦 Кейсы</button>
  <button class="main-tab" type="button" role="tab" aria-selected="false" data-main-tab="personal">👤 Личный кабинет</button>
  <button class="main-tab" type="button" role="tab" aria-selected="false" data-main-tab="inventory">🎒 Инвентарь</button>
  <button class="main-tab" type="button" role="tab" aria-selected="false" data-main-tab="rewards">🎁 Награды и задания</button>
@@ -982,7 +983,7 @@ async function marketCancel(id,button){
 $('marketRefresh').onclick=loadMarket;
 
 function activateMainTab(name){
- const valid=['personal','inventory','rewards','extras'].includes(name)?name:'personal';
+ const valid=['home','personal','inventory','rewards','extras'].includes(name)?name:'home';
  document.querySelectorAll('[data-main-tab]').forEach(button=>{
   const active=button.dataset.mainTab===valid;
   button.classList.toggle('active',active);
@@ -995,10 +996,10 @@ function activateMainTab(name){
 }
 document.querySelectorAll('[data-main-tab]').forEach(button=>button.addEventListener('click',()=>{
  activateMainTab(button.dataset.mainTab);
- const target=button.dataset.mainTab==='inventory'?'inventoryPane':button.dataset.mainTab==='rewards'?'rewardsPane':button.dataset.mainTab==='extras'?'extrasPane':'personalPane';
+ const target=button.dataset.mainTab==='inventory'?'inventoryPane':button.dataset.mainTab==='rewards'?'rewardsPane':button.dataset.mainTab==='extras'?'extrasPane':button.dataset.mainTab==='personal'?'personalPane':'cases';
  document.getElementById(target)?.scrollIntoView({behavior:'smooth',block:'start'});
 }));
-activateMainTab('inventory');
+activateMainTab('home');
 
 function activateToolTab(name){
  const valid=name==='contract'?'contract':'upgrade';
